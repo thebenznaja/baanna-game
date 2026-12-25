@@ -1,0 +1,482 @@
+* {
+  box-sizing: border-box;
+  touch-action: manipulation;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  color: #503117;
+  font: bold 15px system-ui;
+  background: #384733;
+}
+canvas {
+  width: 100vw;
+  height: 100dvh;
+  image-rendering: auto;
+  touch-action: none;
+}
+#tip {
+  position: fixed;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  flex-wrap: wrap;
+  left: 0;
+  right: 0;
+}
+
+button,
+b,
+dialog {
+  background: #fff2c6;
+  border: 2px solid #693e21;
+  border-radius: 10px;
+  box-shadow: 0 3px #63341b;
+  padding: 7px;
+  color: inherit;
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button.selected,
+button:hover {
+  background: #ffbc44;
+}
+#tip {
+  bottom: 88px;
+  pointer-events: none;
+  text-align: center;
+}
+#tip span {
+  background: #342718dc;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 16px;
+}
+dialog {
+  max-width: min(94vw, 460px);
+  padding: 18px;
+  line-height: 1.65;
+}
+dialog::backdrop {
+  background: #15201c88;
+}
+@media (max-width: 650px) {
+  body {
+    font-size: 12px;
+  }
+  button,
+  b {
+    padding: 6px;
+  }
+  
+  #tip {
+    bottom: 100px;
+  }
+}
+
+button,
+b {
+  border-radius: 5px;
+  box-shadow: inset 0 -3px #d59041;
+}
+button.selected {
+  background: #ffce53;
+  outline: 2px solid #ffffab;
+}
+#tip {
+  bottom: 82px;
+}
+@media (max-width: 660px) {
+  #tip {
+    bottom: 112px;
+  }
+}
+
+#tip span {
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  
+  
+  
+  
+  
+  #tip {
+    bottom: 120px;
+  }
+}
+dialog {
+  max-height: 85dvh;
+  overflow: auto;
+}
+#panel canvas {
+  width: 30px;
+  height: 30px;
+  display: block;
+  margin: auto;
+}
+
+#tip {
+  bottom: 96px;
+}
+#panel {
+  width: min(96vw, 520px);
+  max-width: none;
+  padding: 12px;
+  font-size: 14px;
+}
+#panel .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 7px 0;
+  border-bottom: 1px solid #d2af74;
+}
+#panel strong {
+  color: #673418;
+}
+#panel section {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 7px 0;
+}
+#panel button {
+  padding: 6px;
+}
+#panel button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.note {
+  color: #34622f;
+  padding: 6px 0;
+}
+@media (max-width: 700px) {
+  
+  
+  
+  #tip {
+    bottom: 122px;
+  }
+  #panel {
+    font-size: 12px;
+    padding: 7px;
+  }
+  #panel button {
+    font-size: 11px;
+    padding: 4px;
+  }
+  #panel section button {
+    flex: 1;
+  }
+}
+@media (max-height: 500px) {
+  
+  
+  
+  #tip {
+    bottom: 70px;
+  }
+}
+#tip {
+  z-index: 3;
+}
+#tip {
+  pointer-events: none;
+}
+.sign {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  border: 2px solid #773b1a;
+  border-radius: 9px;
+  background: #ffedbd;
+  box-shadow: 0 2px #552b16;
+  padding: 0;
+  width: 36px;
+  height: 32px;
+  font-size: 20px;
+  line-height: 24px;
+}
+.sign:hover {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+.inside #doors,
+.inside header,
+.inside #bar,
+.inside #tip,
+body:not(.inside) #roomUI {
+  display: none;
+}
+#roomUI {
+  color: #ffe4b2;
+  text-align: center;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#roomUI button {
+  pointer-events: auto;
+  font-size: 13px;
+  padding: 5px;
+  color: #502906;
+}
+#roomUI > div {
+  position: absolute;
+  width: 100%;
+  top: 5px;
+}
+#roomUI section {
+  position: absolute;
+  width: 100%;
+  bottom: 6px;
+  font-size: 13px;
+}
+#info {
+  display: block;
+  margin-top: 3px;
+}
+
+#panel .building {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 6px 0;
+  padding: 9px;
+  font-size: 15px;
+}
+
+#care strong {
+  display: block;
+  color: #ffd198;
+}
+#roomUI #care button {
+  margin: 2px;
+  padding: 5px 7px;
+  font-size: 13px;
+}
+#info {
+  font-size: 12px;
+}
+#care {
+  display: block;
+  max-width: 98vw;
+  margin: auto;
+}
+#petName {
+  font: inherit;
+  width: 45%;
+}
+
+#speed {
+  position: fixed;
+  left: 9px;
+  top: 111px;
+  z-index: 2;
+}
+#speed button {
+  font-size: 12px;
+}
+@media (max-width: 680px) {
+  #speed {
+    left: auto;
+    right: 6px;
+    top: 78px;
+  }
+}
+@media (max-width: 850px) {
+  
+  
+  #tip {
+    bottom: 132px;
+  }
+}
+
+body{font-family:system-ui,sans-serif}
+
+#panel{border-radius:18px;padding:18px;max-height:87dvh}
+#panel::backdrop{background:#152c2b88}
+#panel button{margin:3px}
+#tip{pointer-events:none;bottom:108px}
+#msg{border-radius:16px;padding:6px 14px;background:#123c32ed;color:white}
+@media(max-width:850px){
+
+#tip{bottom:146px}
+}
+@media(max-height:540px){
+
+#tip{bottom:83px}
+}
+
+#speed{display:none}
+#panel .row{flex-wrap:wrap}
+.farmExtras,.bindings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px 0}
+.bindings label{display:flex;gap:6px;align-items:center;font-weight:bold}
+.bindings select{flex:1;min-width:0;background:#fff9de;border:1px solid #be9154;border-radius:8px;font:inherit;padding:7px 2px;color:#48301f}
+
+#tip{bottom:112px}
+@media(max-width:600px),(max-height:520px){
+
+#tip{bottom:90px}
+}
+@media(max-width:385px){.bindings{grid-template-columns:1fr}}
+#panel button:disabled{opacity:.5;cursor:default;box-shadow:none}
+#speech:not([hidden]){position:fixed;display:flex;gap:10px;align-items:center;bottom:116px;left:50%;transform:translateX(-50%);z-index:5;background:#fff2cb;color:#482918;border:3px solid #92542a;border-radius:20px;padding:6px 18px 6px 6px;box-shadow:0 4px 0 #42291588;width:max-content;max-width:90vw;pointer-events:none;font-size:15px}
+#speech b{border:0;background:none;box-shadow:none;color:#205c41;padding:0}
+#expression{width:76px;height:76px;border-radius:15px;background:#ffdb8a}
+.inside #speech:not([hidden]){bottom:156px}
+@media(max-height:540px),(max-width:620px){#speech:not([hidden]){font-size:12px;bottom:98px}#expression{width:50px;height:50px}}
+
+#planner,.planning #doors,.planning header,.planning #bar,.planning #tip,.planning #speech{display:none!important}
+.planning #planner{display:block!important;position:fixed;z-index:20;bottom:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:95vw;padding:9px;background:#173c31f5;color:#fff1cb;border:2px solid #e6bb70;border-radius:15px;text-align:center;font-size:14px}
+#planner .panKeys{display:inline-flex}
+#planner button{padding:6px 10px;margin:2px;min-height:36px}
+#moveOK:disabled{opacity:.5}
+#panel .siteRow{display:flex;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #d8b784}
+.siteRow button:first-child{flex:1;text-align:left;min-width:105px}
+@media(max-width:540px){#planner button,#panel .siteRow button{font-size:12px;padding:5px}#planner{font-size:12px}}
+#view{touch-action:none}
+#roomName button{padding:3px 7px;margin:1px 2px;font-size:12px}
+.herdBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;color:#ffdf97}
+.herdBar select{max-width:38vw;background:#fff3cb;color:#562d11;font:inherit;padding:4px;border-radius:7px}
+.inside #roomUI section{max-height:146px;overflow-y:auto;pointer-events:auto;background:#302218ec;box-sizing:border-box;padding:4px 3px 7px;border-top:1px solid #906337}
+@media(max-width:560px){#roomUI #care button{font-size:11px;padding:3px;margin:1px}#roomUI #care strong,.herdBar{font-size:11px}}
+
+#zoomControls{position:fixed;right:10px;top:50%;transform:translateY(-50%);display:grid;gap:4px;z-index:5}
+#zoomControls button{padding:0;width:44px;height:42px;font:bold 24px system-ui;touch-action:manipulation}
+#zoomControls #zoomLevel{font-size:12px;height:32px}
+.planning #zoomControls{display:none}
+.inside #zoomControls{top:48px;right:8px;display:flex;flex-direction:row-reverse;align-items:center;transform:none}
+.inside #zoomControls button{width:38px;height:34px;font-size:19px}
+.inside #zoomControls #zoomLevel{width:48px;font-size:12px}
+@media(max-height:520px){.inside #roomUI section{max-height:96px}.inside #zoomControls{top:44px;flex-direction:column}}
+@media(max-height:440px){#zoomControls{top:44%;right:5px}#zoomControls button{height:34px}}
+
+/* Item units in the bag grid */
+
+#saveBadge{color:#ffe0a8;background:#7d2e1c}
+/* Hold-to-charge ring */
+/* Charge ring: approved art; the teal ring is revealed by progress, the gold ring shows when full */
+#chargeRing{position:fixed;z-index:40;width:58px;height:58px;margin:-29px 0 0 -29px;pointer-events:none;
+ background:url(../assets/charge_ring.webp) 0 0/200% 100% no-repeat;
+ -webkit-mask:conic-gradient(#000 calc(var(--p,0)*360deg),transparent 0);mask:conic-gradient(#000 calc(var(--p,0)*360deg),transparent 0)}
+#chargeRing.full{background-position:100% 0;-webkit-mask:none;mask:none;filter:drop-shadow(0 0 6px #ffcf5a)}
+/* Computer desktop and shops */
+.deskHead,.statusHead{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px}
+.deskHead span,.statusHead span{font-size:13px;color:#6b4a2a}
+.deskGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#panel .deskApp{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:104px;padding:8px 6px;text-align:center;background:linear-gradient(#fff8dd,#f0d49a)}
+.deskIcon{font-size:28px;line-height:1}
+.deskApp b{font-size:13px}.deskApp small{font-size:11px;color:#6b4a2a;line-height:1.25}
+#panel .deskBack{display:block;width:100%;margin-top:8px;background:#245342;color:#ffedb7}
+.statusView nav [aria-pressed=true]{background:#245342;color:#ffedb7}
+@media(max-width:470px){.deskGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Farm status */
+.statusView nav{display:flex;gap:5px;margin-bottom:8px}.statusView nav button{flex:1}
+.statCard{padding:7px 9px;margin-bottom:6px;border-radius:10px;background:#fff6dc;border:1px solid #e0c08a}
+.statTitle{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.statBar{height:10px;border-radius:6px;background:#e9d3a6;overflow:hidden;margin:3px 0}
+.statBar span{display:block;height:100%;background:linear-gradient(90deg,#7fb24a,#2e8b3a)}
+.statCard small{display:block;font-size:12px;color:#6b4a2a}
+.deskApp b,.statTitle b,.statusHead b,.deskHead b{background:none;border:0;box-shadow:none;padding:0;border-radius:0}
+/* Calendar strip */
+.breedInfo{display:block;width:100%;font-size:12px;color:#f3d9a0;margin-bottom:3px}
+.nameInput{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:8px;margin:6px 0;border:2px solid #693e21;border-radius:8px}
+
+/* Approved sprites in menus */
+.sprite{display:inline-block;background-repeat:no-repeat;vertical-align:middle;flex:none}
+
+.gradeBadge{position:absolute;top:3px;left:3px}
+.otopBadge{position:absolute;top:3px;right:3px}
+button .sprite+span,button>.sprite{margin-right:4px}
+.rowIcon{margin-right:6px}.statTitle .rowIcon{vertical-align:middle}#carriedBadge .rowIcon{margin-right:3px}
+/* Title screen 9.16 C (approved). Colours, button shapes and the portrait layout follow the prototype. */
+#title{position:fixed;inset:0;z-index:50;overflow:auto;font:600 16px "Noto Sans Thai",Tahoma,sans-serif;color:#fff2cd;background:#81c8ff url(../assets/title_bg.webp) 63% center/cover no-repeat;display:flex}
+#title[hidden]{display:none}
+#title:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,#fffae433,transparent 60%)}
+#title button{font:inherit;color:inherit;border:0;background:none;border-radius:12px;min-height:44px;cursor:pointer;touch-action:manipulation}
+#title button:focus-visible{outline:3px solid #fe8739}
+#title button:disabled{opacity:.55;cursor:default}
+#title.titleHome main{position:relative;z-index:2;margin:auto auto auto 7vw;width:min(40vw,480px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+#title .brand{display:block;width:132%;height:min(50vh,37vw);margin:0;filter:drop-shadow(0 6px 5px #3c2a1540);background:url(../assets/title_logo.webp) center/contain no-repeat}
+#title.titleHome p{margin:0 0 16px;color:#fffbe4;background:#137052;border:2px solid #fffbd5;border-radius:50px;box-shadow:0 4px 0 #06493766;padding:4px 24px;font-size:17px;font-weight:500}
+#title .buttons{display:grid;grid-template-columns:1fr 1fr;width:84%;gap:14px}
+#title .buttons button{border-radius:40px;border:3px solid #fffcec;font-size:18px;box-shadow:0 5px #875018,0 9px 14px #13351555,inset 0 3px #ffffff66;min-height:52px;background:linear-gradient(#fffef4,#ffeabd);color:#284b36;font-weight:700;padding:5px}
+#title .buttons .start,#title .buttons .continue{grid-column:1/-1;min-height:62px;font-size:22px}
+#title .buttons .continue{background:linear-gradient(#3ebd87,#087453);color:#fff;box-shadow:0 5px #07503c,0 9px 14px #13351555,inset 0 3px #ffffff55}
+#title .buttons .start{background:linear-gradient(#ffe679,#ffb330);box-shadow:0 5px #ae5c16,0 9px 14px #13351555,inset 0 3px #ffffff88;color:#603415}
+#title .buttons .start:before{content:"▶︎";margin-right:12px;font-size:.78em}
+#title .buttons button:hover:enabled{transform:translateY(-2px)}
+#title.titlePage main{margin:auto;width:min(560px,94vw);padding:20px;background:linear-gradient(145deg,#295c45,#0b352a);border:3px solid #603517;border-radius:22px;box-shadow:inset 0 0 0 2px #ffdf8a,inset 0 0 0 5px #a96a31,inset 0 0 0 6px #ecb264,0 10px 36px #20140988}
+#title .titleHead{display:flex;align-items:center;justify-content:space-between;margin:0 3px 13px}
+#title .titleHead h1{margin:0;font-size:22px}
+#title .titleHead button{padding:4px 12px;background:#ffffff12}
+#title article{display:flex;flex-direction:column;gap:10px;color:#4c2915;background:radial-gradient(#fff9e0,#ffe6b8 80%,#efbd73);border:3px solid #8d4b1c;outline:2px solid #f3c478;border-radius:15px;padding:16px}
+#title .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#title .choices button{border:2px solid #d39b52;padding:6px;background:#fff7dd;color:#4c2915;display:flex;flex-direction:column;align-items:center}
+#title .choices button.on{background:linear-gradient(#fff2ab,#f3b542);color:#593217;border-color:#aa621e;box-shadow:inset 0 0 0 2px #ffeb99}
+#title .actor{display:block;width:min(160px,100%);aspect-ratio:1;background:url(../assets/title_farmer.webp) 0 var(--y)/900% 300%}
+#title .row{display:flex;align-items:center;gap:10px;padding:8px}
+#title .row span{flex:1}
+#title .row button{min-width:48px;background:linear-gradient(#397858,#113e30);color:#fff2c9;font-size:20px}
+#title .hint{margin:0;font-size:13px;color:#845223;font-weight:500}
+#title .actions{display:flex;gap:7px;margin-top:13px}
+#title .actions button{flex:1}
+#title .actions .start{background:linear-gradient(#fff2ab,#f3b542);color:#593217;border:2px solid #aa621e;box-shadow:inset 0 0 0 2px #ffeb99;padding:6px 15px;font-size:18px}
+@media(max-height:570px) and (orientation:landscape){#title.titleHome main{gap:6px}#title .buttons{gap:9px}#title .buttons button,#title .buttons .start,#title .buttons .continue{min-height:40px;font-size:14px}#title.titleHome p{font-size:12px;margin-bottom:5px}}
+/* Motion canvas from the Title-Motion prototype sits exactly over the still background. */
+#titleArt{position:fixed;z-index:0;pointer-events:none;display:none}
+#title.titleHome.moving #titleArt{display:block}
+#title:before{z-index:1}
+#titleArt.tall{-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 80%,transparent)}
+#title .titleSound{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:46px;height:46px;min-height:46px;padding:0;font-size:22px;border-radius:50%;background:#0b352acc;border:2px solid #fffbd5}
+@media(orientation:portrait){
+ #title.titleHome{background-size:auto 56dvh;background-position:84% 14dvh;background-color:#81c8ff}
+ #title.titleHome:before{background:linear-gradient(#81c8ff 14dvh,transparent 19dvh,transparent 58%,#1f734d 70%,#104c3d)}
+ #title.titleHome main{width:100%;margin:0;min-height:100dvh;justify-content:flex-end;padding:0 0 4dvh}
+ #title .brand{position:absolute;top:1dvh;left:2vw;width:96vw;height:23dvh}
+ #title.titleHome p{display:none}
+ #title .buttons{width:min(92vw,620px);gap:clamp(9px,1.5dvh,18px)}
+ #title .buttons button{min-height:clamp(48px,7.4dvh,84px);font-size:clamp(19px,min(5.4vw,2.7dvh),30px)}
+ #title .buttons .start,#title .buttons .continue{min-height:clamp(54px,8.8dvh,100px);font-size:clamp(22px,min(6.6vw,3.3dvh),38px)}
+}
+
+/* Morning newspaper (placeholder newsprint until astra's mastheads and photos arrive). */
+#newsBtn.unread { background: #f3d36b; animation: newsPulse 1.4s ease-in-out infinite; }
+@keyframes newsPulse { 50% { transform: scale(1.12); } }
+.newsStack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+#panel .newsFolded { display: flex; flex-direction: column; gap: 4px; padding: 10px 8px; text-align: left; min-height: 150px;
+  background: repeating-linear-gradient(0deg, #f4efe2 0 9px, #e9e2cf 9px 10px); color: #2b241b; border: 1px solid #b9ab8c;
+  box-shadow: 2px 3px 0 #8c7b5a; font-family: Georgia, "Sarabun", serif; }
+.newsFolded .newsName { font-size: 1.25em; font-weight: bold; border-bottom: 3px double #2b241b; }
+.newsFolded small { font-size: .7em; opacity: .75; }
+.newsFolded .newsSec { margin-top: 6px; font-weight: bold; color: #8a2a1a; }
+.newsFolded em { font-size: .9em; }
+.newsPage { background: #f6f1e4; color: #231d15; padding: 12px 14px; border: 1px solid #b9ab8c; max-width: 560px;
+  font-family: Georgia, "Sarabun", serif; box-shadow: 3px 4px 0 #8c7b5a; }
+.newsHead { border-bottom: 4px double #231d15; text-align: center; }
+.newsHead .newsName { display: block; font-size: 1.9em; font-weight: bold; letter-spacing: .04em; }
+.newsHead small { font-size: .75em; }
+.newsDate { font-size: .75em; text-align: right; border-bottom: 1px solid #231d15; padding: 2px 0; }
+.newsPage h2 { margin: 8px 0; font-size: 1.35em; line-height: 1.3; }
+.newsArt { min-height: 120px; display: grid; place-items: center; background: #d9cfb6; color: #6d6046; font-size: .8em; margin-bottom: 6px; }
+.newsFxTitle { font-weight: bold; }
+.newsFx { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; padding: 6px 8px; border: 2px solid #231d15; background: #fffaf0; }
+.newsPage.tone-good .newsFx { border-color: #3d7a2a; }
+.newsPage.tone-bad .newsFx { border-color: #9a2c1c; }
+@media (max-width: 520px) { .newsStack { grid-template-columns: 1fr; } #panel .newsFolded { min-height: 0; } }
+/* Narrow phones: with the paper button showing, the unsaved badge shrinks to its dot. */
+
+/* Settings menu (menu.js): sections, volume row, date button. */
+#panel h4{margin:12px 2px 0;font-size:14px;color:#7a4a1f}
+#panel .volumeRow{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+#panel .volumeRow span{flex:1;font-weight:700}
+#panel .volumeRow button{min-width:52px;font-size:20px}
+#panel .menuNote{grid-column:1/-1;text-align:center}
+#panel .yardBack{margin:4px 0 8px}
+

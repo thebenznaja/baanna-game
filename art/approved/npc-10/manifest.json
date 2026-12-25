@@ -1,0 +1,123 @@
+{
+  "rows": [
+    {
+      "id": "headman",
+      "name": "ผู้ใหญ่บ้าน",
+      "height": 89
+    },
+    {
+      "id": "daeng",
+      "name": "ป้าแดง",
+      "height": 85
+    },
+    {
+      "id": "chai",
+      "name": "เฮียชัย",
+      "height": 87
+    },
+    {
+      "id": "piak",
+      "name": "น้าเปี๊ยก",
+      "height": 89
+    },
+    {
+      "id": "ma",
+      "name": "ยายมา",
+      "height": 81
+    },
+    {
+      "id": "ann",
+      "name": "ครูแอน",
+      "height": 86
+    },
+    {
+      "id": "chit",
+      "name": "ช่างชิด",
+      "height": 92
+    },
+    {
+      "id": "ton",
+      "name": "พี่ต้น",
+      "height": 88
+    }
+  ],
+  "sheets": {
+    "portraits": {
+      "file": "10.2/portraits.webp",
+      "columns": [
+        "normal",
+        "happy",
+        "surprised",
+        "displeased",
+        "concerned"
+      ],
+      "cell": [
+        303,
+        303
+      ],
+      "anchor": [
+        151,
+        151
+      ],
+      "contentHeight": 303
+    },
+    "stand": {
+      "file": "10.4/stand.webp",
+      "columns": [
+        "S",
+        "SE",
+        "E",
+        "NE",
+        "N",
+        "NW",
+        "W",
+        "SW"
+      ],
+      "cell": [
+        224,
+        224
+      ],
+      "anchor": [
+        112,
+        208
+      ],
+      "contentHeight": 192
+    },
+    "job": {
+      "file": "10.6/job.webp",
+      "columns": [
+        "rest",
+        "blink",
+        "workA",
+        "workB"
+      ],
+      "cell": [
+        224,
+        224
+      ],
+      "anchor": [
+        112,
+        208
+      ],
+      "contentHeight": 192
+    },
+    "gesture": {
+      "file": "10.7/gesture.webp",
+      "columns": [
+        "wave",
+        "wai",
+        "joy",
+        "shock"
+      ],
+      "cell": [
+        224,
+        224
+      ],
+      "anchor": [
+        112,
+        208
+      ],
+      "contentHeight": 192
+    }
+  }
+}

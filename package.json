@@ -1,0 +1,12 @@
+{
+  "name": "baanna",
+  "private": true,
+  "description": "BaanNa farm game: browser tests and economy bot (the game itself needs no build)",
+  "scripts": {
+    "test": "node tools/tests/run.js",
+    "bot": "node tools/bot/baseline.js 120"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

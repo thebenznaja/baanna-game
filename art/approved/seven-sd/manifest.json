@@ -1,0 +1,114 @@
+{
+  "rows": [
+    "บัว",
+    "น้ำฝน",
+    "เหมย",
+    "พิมพ์ชนก",
+    "สายธาร",
+    "ลิน",
+    "มะลิ"
+  ],
+  "height": [
+    84,
+    85,
+    84,
+    86,
+    87,
+    89,
+    86
+  ],
+  "farmerHeight": 89,
+  "sheets": {
+    "love": {
+      "columns": [
+        "shy",
+        "sulk",
+        "jealous",
+        "sad",
+        "moved",
+        "accept"
+      ],
+      "cell": [
+        256,
+        224
+      ],
+      "anchor": [
+        128,
+        208
+      ],
+      "height": 192
+    },
+    "gifts": {
+      "columns": [
+        "favorite",
+        "like",
+        "neutral",
+        "dislike"
+      ],
+      "cell": [
+        256,
+        224
+      ],
+      "anchor": [
+        128,
+        208
+      ],
+      "height": 192
+    },
+    "greetings": {
+      "columns": [
+        "waveA",
+        "waveB",
+        "greet",
+        "wai"
+      ],
+      "cell": [
+        256,
+        224
+      ],
+      "anchor": [
+        128,
+        208
+      ],
+      "height": 192
+    },
+    "work": {
+      "columns": [
+        "idle",
+        "blink",
+        "workA",
+        "workB"
+      ],
+      "cell": [
+        256,
+        224
+      ],
+      "anchor": [
+        128,
+        208
+      ],
+      "height": 192
+    },
+    "stand": {
+      "columns": [
+        "S",
+        "SE",
+        "E",
+        "NE",
+        "N",
+        "NW",
+        "W",
+        "SW"
+      ],
+      "cell": [
+        256,
+        224
+      ],
+      "anchor": [
+        128,
+        208
+      ],
+      "height": 192
+    }
+  }
+}

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="th">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no"
+  /><title>บ้านนา • ฟาร์มของปู่ · 0.32</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#173c31">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <link rel="stylesheet" href="css/game.css" />
+  <link rel="stylesheet" href="css/hud.css" />
+  <body>
+    <canvas id="view"></canvas>
+    <div id="doors">
+      <aside id="speed">
+        <button
+          onclick="
+            fast = !fast;
+            this.textContent = fast ? 'วิ่ง ✓' : 'วิ่ง';
+          "
+        >
+          วิ่ง
+        </button>
+        <button
+          onclick="
+            s.mute = !s.mute;
+            this.textContent = s.mute ? '🔇 เสียงประกอบ: ปิด' : '🔊 เสียงประกอบ: เปิด';
+            save();
+          "
+          id="vol"
+        >
+          🔊
+        </button>
+      </aside>
+      <button id="petMap" onclick="petsPage()">🐾 สวน</button
+      ><button id="mapBtn" onclick="buildingList()">🗺 อาคาร</button>
+    </div>
+    <div id="roomUI">
+      <div>
+        <span id="roomName"></span>　<button onclick="leave()">
+          ↩ กลับฟาร์ม
+        </button>
+      </div>
+      <section>
+        <span id="care"></span
+        ><span id="actions"
+          ><button onclick="changeInside()">👕 ตู้เสื้อผ้า</button>
+          <button onclick="computerMenu()">💻 คอม</button></span
+        ><span id="info"></span>
+      </section>
+    </div>
+    <div id="zoomControls" role="group" aria-label="ระยะกล้อง">
+      <button aria-label="ซูมเข้า" onclick="adjustZoom(1)">+</button>
+      <button id="zoomLevel" aria-label="คืนระยะกล้อง" title="คืนระยะกล้อง" onclick="setZoom(1)">100%</button>
+      <button aria-label="ซูมออก" onclick="adjustZoom(-1)">−</button>
+    </div>
+    <header>
+      <button id="dress" onclick="switchSuit()">👕 เปลี่ยนชุด</button
+      ><b id="stats"></b
+      ><button onclick="help.showModal()">?</button>
+    </header>
+    <div id="tip"><span id="msg">แตะป้ายเพื่อเข้าบ้านหรือโรงเรือน</span></div>
+    <aside id="speech" role="status" hidden><canvas width="160" height="160" id="expression"></canvas><div><b>ชาวนา</b><div id="speechText"></div></div></aside>
+    <footer id="bar"></footer>
+    <dialog id="panel"></dialog>
+    <input hidden type="file" id="restore" accept=".json" onchange="restoreSave(this)" />
+    <dialog id="help">
+      <div id="buy" hidden></div>
+      <button onclick="help.close()">กลับเข้าฟาร์ม</button>
+    </dialog>
+    <script src="js/state.js"></script>
+    <script src="js/dye.js"></script>
+    <script src="js/items.js"></script>
+    <script src="js/sprites.js"></script>
+    <script src="js/resources.js"></script>
+    <script src="js/craft.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/farming.js"></script>
+    <script src="js/controls.js"></script>
+    <script src="js/graphics.js"></script>
+    <script src="js/toolMotion.js"></script>
+    <script src="js/companion.js"></script>
+    <script src="js/harvestFx.js"></script>
+    <script src="js/farmArt.js"></script>
+    <script src="js/studioArt.js"></script>
+    <script src="js/motion.js"></script>
+    <script src="js/terrain.js"></script>
+    <script src="js/herd.js"></script>
+    <script src="js/animals.js"></script>
+    <script src="js/rooms.js"></script>
+    <script src="js/garden.js"></script>
+    <script src="js/yard.js"></script>
+    <script src="js/animalMotion.js"></script>
+    <script src="js/petStride.js"></script>
+    <script src="js/play.js"></script>
+    <script src="js/portrait.js"></script>
+    <script src="js/equipment.js"></script>
+    <script src="js/seasons.js"></script>
+    <script src="js/jar.js"></script>
+    <script src="js/hud.js"></script>
+    <script src="js/install.js"></script>
+    <script src="js/extensions.js"></script>
+    <script src="js/builder.js"></script>
+    <script src="js/wild.js"></script>
+    <script src="js/wildgrow.js"></script>
+    <script src="js/skills.js"></script>
+    <script src="js/irrigation.js"></script>
+    <script src="js/market.js"></script>
+    <script src="js/processing.js"></script>
+    <script src="js/meals.js"></script>
+    <script src="js/prices.js"></script>
+    <script src="js/status.js"></script>
+    <script src="js/barn.js"></script>
+    <script src="js/furniture.js"></script>
+    <script src="js/pig.js"></script>
+    <script src="js/canopy.js"></script>
+    <script src="js/bicycle.js"></script>
+    <script src="js/stream.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/restore.js"></script>
+    <script src="js/computer.js"></script>
+    <script src="js/computerhub.js"></script>
+    <script src="js/fertilizer.js"></script>
+    <script src="js/shop.js"></script>
+    <script src="js/skillsview.js"></script>
+    <script src="js/calendar.js"></script>
+    <script src="js/breeding.js"></script>
+    <script src="js/petsview.js"></script>
+    <script src="js/tabs.js"></script>
+    <script src="js/news.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/contests.js"></script>
+    <script src="js/bigbuys.js"></script>
+    <script src="js/calendarview.js"></script>
+    <script src="js/kitchenview.js"></script>
+    <script src="js/builderview.js"></script>
+    <script src="js/summary.js"></script>
+    <script src="js/villagers.js"></script>
+    <script src="js/kinfolk.js"></script>
+<script src="js/villagertalks.js"></script>
+<script src="js/villagerscenes.js"></script>
+<script src="js/townzones.js"></script>
+<script src="js/village.js"></script>
+<script src="js/talk.js"></script>
+<script src="js/propatlas.js"></script>
+<script src="js/villagerooms.js"></script>
+<script src="js/townscene.js"></script>
+<script src="js/villagespots.js"></script>
+<script src="js/festivaldata.js"></script>
+<script src="js/festivals.js"></script>
+<script src="js/lovestories.js"></script>
+<script src="js/love.js"></script>
+<script src="js/seasontalks.js"></script>
+<script src="js/seven.js"></script>
+<script src="js/ridescene.js"></script>
+<script src="js/trades.js"></script>
+<script src="js/animalcare.js"></script>
+<script src="js/animalstore.js"></script>
+<script src="js/title.js"></script>
+    <script src="js/nextgoals.js"></script>
+    <script src="js/farmhands.js"></script>
+    <script src="js/happenings.js"></script>
+    <script src="js/townwords.js"></script>
+    <script src="js/townlife.js"></script>
+    <script src="js/sagas.js"></script>
+    <script src="js/sagas2.js"></script>
+    <script src="js/kinwords.js"></script>
+    <script src="js/storyline.js"></script>
+    <script src="js/caveatlas.js"></script>
+    <script src="js/finds.js"></script>
+    <script src="js/cavern.js"></script>
+    <script src="js/homes.js"></script>
+    <script src="js/disputes.js"></script>
+    <script src="js/letters.js"></script>
+    <script src="js/decisions.js"></script>
+    <script src="js/kinspots.js"></script>
+    <script src="js/kinfests.js"></script>
+    <script src="js/pictures.js"></script>
+    <script src="js/wardrobe.js"></script>
+    <script src="js/icons.js"></script>
+    <script src="js/saveslots.js"></script>
+    <script src="js/farmsites.js"></script>
+    <script src="js/tutorial.js"></script>
+    <script src="js/helpview.js"></script>
+    <script src="js/titlefx.js"></script>
+    <script src="js/music.js"></script>
+    <script src="js/menu.js"></script>
+  </body>
+</html>
