@@ -220,6 +220,37 @@ function seedGift() {
 }
 const seedMorning = morningMarket;
 morningMarket = function () { return seedMorning() + seedGift(); };
+// The third notebook: a cup of tea on the hill road, word of the rain, fertilizer from the mangroves, better prices.
+const restTea = 12;
+const teaOffer = spotOffer;
+spotOffer = function () {
+  const o = teaOffer();
+  if (o || !town || hall || !storyDone("rest")) return o;
+  const c = sagaOf("rest"), me = playerIn(c.zone), had = s.story.tea === s.day;
+  if (!me || flatGap(me, ...c.site) > 120) return o;
+  return { key: "resttea" + had, text: had ? "🍵 วันนี้ดื่มแล้ว" : "🍵 พักดื่มชา", done: had, run() {
+    if (s.story.tea === s.day) return say("วันนี้ดื่มไปแล้ว เหลือไว้ให้คนถัดไป");
+    if (s.energy >= maxEnergy()) return say("ยังไม่เหนื่อยเลย เก็บไว้ดื่มขากลับดีกว่า");
+    s.story.tea = s.day; s.t = Math.min(1079, s.t + 10); const was = s.energy; s.energy = Math.min(maxEnergy(), s.energy + restTea); save(); tone(523, 0.15); tone(659, 0.2, "sine", 0.1);
+    say("ชายังอุ่นอยู่ พลังงาน +" + Math.round(s.energy - was));
+  } };
+};
+function rainWord() {
+  if (!storyDone("screen") || rain()) return "";
+  const d = [1, 2, 3].find((n) => rainOn(s.day + n));
+  return d ? "🌧 ก้านบอกว่า" + (d === 1 ? "พรุ่งนี้" : "อีก " + d + " วัน") + "ฝนจะตก" : "";
+}
+function mudGift() {
+  if (!storyDone("deck") || s.day === s.story.done.deck || (s.day - s.story.done.deck) % 5) return "";
+  const to = ["store", "bag"].find((b) => roomFor(b, "fz3", 3));
+  if (!to) return "";
+  addItem(to, "fz3", 3);
+  return " • 🦀 อิงฟ้าฝากปุ๋ยอินทรีย์มาให้ 3 ถุง" + (to === "store" ? " (อยู่ในคลัง)" : "");
+}
+const mudMorning = morningMarket;
+morningMarket = function () { return mudMorning() + mudGift(); };
+const plainProduct = productPrice;
+productPrice = function (i) { return Math.round(plainProduct(i) * (storyDone("label") ? 1.08 : 1)); };
 // The light on the pier turns all night, in the colour that was chosen; the stage has its row of bulbs.
 const storyLamps = drawZoneLamps;
 drawZoneLamps = function (z, ox, oy) {
@@ -237,6 +268,11 @@ drawZoneLamps = function (z, ox, oy) {
     }
   }
   if (z === townZones.park && storyDone("play")) { const c = sagaOf("play"); glow(c.site[0] + ox, c.site[1] + oy - 70, 130, "#ffd27a", 0.55); }
+  if (z === townZones.hill && storyDone("rest")) { const c = sagaOf("rest"); glow(c.site[0] + ox, c.site[1] + oy - 36, 120, "#ffb85a", 0.55); }
+  if (z === townZones.star && storyDone("screen")) { const c = sagaOf("screen"); glow(c.site[0] + ox + 14, c.site[1] + oy - 92, 150, "#e8f0ff", 0.4 + 0.06 * Math.sin(performance.now() / 90)); }
+  if (z === townZones.mangrove && storyDone("deck")) { const c = sagaOf("deck"); glow(c.site[0] + ox - 40, c.site[1] + oy - 80, 90, "#ffd27a", 0.5); }
+  if (z === townZones.lane && storyDone("label")) { const c = sagaOf("label"); glow(c.site[0] + ox, c.site[1] + oy - 44, 110, "#ffd27a", 0.45); }
+  if (z === townZones.square && storyDone("table")) { const c = sagaOf("table"); glow(c.site[0] + ox, c.site[1] + oy - 36, 130, "#ffb85a", 0.55); }
   if (z === townZones.gate && storyDone("guest")) { const c = sagaOf("guest"); glow(c.site[0] + ox, c.site[1] + oy - 40, 110, "#ffb85a", 0.5); }
   g.restore();
 };
@@ -273,7 +309,7 @@ function storyBook(tab = storyTab) {
   storyTab = tab; keys = {}; queue = []; panel.replaceChildren();
   const view = shopEl("div", "jadeView bookView sagaView"), head = shopEl("div", "shopHead"), names = shopEl("div"), tabs = shopEl("div", "bookTabs"), body = shopEl("div", "sagaBody");
   const own = villagerNames.filter(storyDone).length, chapters = mainStory.filter((c) => storyDone(c.id)).length;
-  names.append(shopEl("strong", "", "สมุดบันทึก"), shopEl("small", "", (chapters < 5 ? "ฟื้นบ้านนา " + chapters + "/5 บท" : "หน้าใหม่ " + (chapters - 5) + "/5 หน้า") + " • เรื่องของเพื่อนบ้าน " + own + "/" + villagerNames.length));
+  names.append(shopEl("strong", "", "สมุดบันทึก"), shopEl("small", "", (chapters < 5 ? "ฟื้นบ้านนา " + chapters + "/5 บท" : chapters < 10 ? "หน้าใหม่ " + (chapters - 5) + "/5 หน้า" : "หน้าที่คนอื่นเขียน " + (chapters - 10) + "/5 หน้า") + " • เรื่องของเพื่อนบ้าน " + own + "/" + villagerNames.length));
   head.append(names, closeButton());
   [["สมุดของปู่", 0], ["เรื่องของเพื่อนบ้าน", 1], ["สมุดสะสม", 2]].forEach(([n, i]) => { const b = control(n, () => storyBook(i)); b.setAttribute("aria-pressed", String(tab === i)); tabs.append(b); });
   const card = (key, icon, title, lines, state) => {
@@ -285,8 +321,9 @@ function storyBook(tab = storyTab) {
   };
   if (tab === 2) dexPage(body);
   else if (!tab) mainStory.forEach((c, i) => {
-    if (c.book && !storyDone("bell")) return;
+    if ((c.book && !storyDone("bell")) || (c.book === 3 && !storyDone("play"))) return;
     if (i === 5) body.append(shopEl("h3", "sagaPart", "✒️ หน้าใหม่ ลายมือของคุณ"));
+    if (i === 10) body.append(shopEl("h3", "sagaPart", "🖋️ หน้าที่คนอื่นเขียน"));
     const done = storyDone(c.id), on = !!s.story.on[c.id], ready = canStart(c.id), open = done || on;
     card(c.id, open ? sagaPic(c) : ready ? "📖" : "🔒", (c.book ? "หน้าที่ " + (i - 4) : "บทที่ " + (i + 1)) + (open || ready ? " " + c.name : " ???"),
       done ? [[c.page, "quote"], pickWords(c), ["✨ " + c.perk, "perk"]] : on ? [[c.page, "quote"], [stepText(c.id), "todo"], [stepBar(c.id), "bar"], ["เมื่อเสร็จ: " + c.perk]] :
@@ -324,6 +361,7 @@ reminderLines = function () {
   const out = storyReminders(), c = nextChapter(), one = villagerNames.find(canStart), main = activeStories().find(isChapter);
   if (c && (canStart(c.id) || (!s.story.on[c.id] && !storyWait(c.id)))) out.push("📖 " + c.lead + (c.book ? "มีเรื่องอยากให้เขียนลงสมุด" : "มีเรื่องสมุดของปู่ อยากคุยด้วย") + " (หาที่" + villagers[c.lead].at + ")");
   if (main) out.push("📖 " + sagaOf(main).name + ": " + stepText(main).split(" “")[0]);
+  if (rainWord()) out.push(rainWord());
   if (one) out.push("📗 " + one + "มีเรื่องอยากให้ช่วย");
   return out;
 };

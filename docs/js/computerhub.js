@@ -97,7 +97,7 @@ let animalShop;
 // --- Bank ---
 const loanDailyRate = 0.002, loanLateRate = 0.004, loanDays = 60;
 // Today's daily rate; newspaper news can double it or make it free.
-const loanRate = (late = loanLate()) => (late ? loanLateRate : loanDailyRate) * newsMul("interest");
+const loanRate = (late = loanLate()) => (late ? loanLateRate : loanDailyRate) * newsMul("interest") * (typeof storyDone === "function" && storyDone("table") ? 0.5 : 1);
 // Credit grows with the farm's status and land, up to ฿20,000.
 function loanLimit() {
   return Math.round(newsMul("loanLimit") * Math.min(20000, 2000 + 100 * farmPct() + 200 * (Object.keys(s.land).length - 1)));

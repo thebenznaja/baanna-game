@@ -264,7 +264,7 @@ function meet(who) {
   if (folkGap(who) <= 32) { talkGoal = null; queue = []; faceFolk(who); return openTalk(who); }
   hopTo(folk[who].u, folk[who].v);
   talkGoal = who;
-  travel(...townNear(folk[who].u, folk[who].v));
+  travel(...townReach(folk[who].u, folk[who].v));
 }
 function faceFolk(who) {
   const f = folk[who], [u, v] = farmerUnit();
@@ -281,7 +281,7 @@ function townTap(e) {
   }
   if (hit) return meet(hit);
   talkGoal = null;
-  const spot = townNear(px / townScale, py / townScale);
+  const spot = townReach(px / townScale, py / townScale);
   if (!spot) return say("ตรงนั้นเดินไปไม่ได้ ลองแตะบนทางเดิน");
   travel(...spot);
 }

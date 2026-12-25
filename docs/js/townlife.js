@@ -18,7 +18,7 @@ const deedNow = {
   house: () => s.buildLv[5], prize: () => s.contests.results.filter((r) => r.place === 1).length,
   birth: () => s.life.births || 0, trade3: () => Object.keys(trades).filter((id) => tradeLevel(id) >= 3).length,
   trade5: () => Object.keys(trades).filter((id) => tradeLevel(id) >= 5).length, debt: () => s.life.paid, wed: () => +(s.love?.stage === 3),
-  ...Object.fromEntries(["arch", "raft", "weir", "school", "bell", "guest", "seed", "light", "nurse", "play"].map((id) => [id, () => +!!s.story?.done[id]])),
+  ...Object.fromEntries(["arch", "raft", "weir", "school", "bell", "guest", "seed", "light", "nurse", "play", "rest", "screen", "deck", "label", "table"].map((id) => [id, () => +!!s.story?.done[id]])),
 };
 function noticeDeeds() {
   const L = s.life;

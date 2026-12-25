@@ -133,6 +133,11 @@ function drawSeasonNode(x,y,type,level,done,broken=false){
   g.save();
   shade(width*.34);
   if(art===0&&v>0&&v<height&&Math.abs(u)<width*.48)g.globalAlpha=.48;
+  // While two people talk, whatever stands in front of them is seen through.
+  if(talkCam&&!town){
+    const du=(x-y-s.x+s.y)*24,dv=(x+y-s.x-s.y)*12;
+    if(dv>-3&&dv<height+8&&Math.abs(du+23)<width*.5+42)g.globalAlpha=.25;
+  }
   const wind=fieldBreeze(x,y);
   if(col!==3&&row!==1)g.transform(1,0,-wind*(row===0?.055:.26),1,0,0);
   const edges=[0,314,630,942,1254],scale=628/1254;

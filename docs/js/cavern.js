@@ -357,7 +357,10 @@ farmPointer = function (e, ...rest) {
     if (!to) return say("ยังเข้าไปไม่ถึง ทุบหินเปิดทางก่อน");
     pit.goal = t; return travel(...to);
   }
-  if (pitFree(i, j)) return travel(i + pitAt, j + pitAt);
+  // Rock or water: walk to the nearest ground that can be reached.
+  const q = [me], seen = new Set([pitKey(...me)]); let best = me, far = 1e9;
+  for (const [a, b] of q) { const d = Math.hypot(a - i, b - j); if (d < far) { far = d; best = [a, b]; } for (const [c, o] of side4) if (!seen.has(pitKey(a + c, b + o)) && pitFree(a + c, b + o)) { seen.add(pitKey(a + c, b + o)); q.push([a + c, b + o]); } }
+  if (far < 6) return travel(best[0] + pitAt, best[1] + pitAt);
 };
 // Nearest free tile next to a thing.
 function pitBeside(t) {

@@ -4,10 +4,10 @@ bigGoals.push(
     what: "ก่อนสิ้นวันให้อาหารสัตว์ทุกตัวที่ยังไม่ได้กิน จากอาหารที่มีอยู่ • หัวใจจะไม่ลด แต่ไม่เพิ่มเหมือนให้เอง" },
   { id: "drone", icon: "🛸", name: "โดรนใส่ปุ๋ย", cost: { money: 38000, mats: [[3, 10]] }, days: 1,
     what: "ทุกเช้าใส่ปุ๋ยให้ต้นที่ยังไม่ได้ใส่ 20 ต้น จากปุ๋ยในกระเป๋าหรือคลัง ไม่ใช้พลังงาน" },
-  { id: "harvester", icon: "🌾", name: "รถเกี่ยว", cost: { money: 55000, mats: [] }, days: 1,
-    what: "เก็บพืชที่สุกแล้วครั้งละ 3×3 ช่อง และถางต้นเหี่ยวให้ • ใช้น้ำมันครั้งละ 1 ลิตร พลังงาน 2" },
+  { id: "harvester", icon: "🌾", name: "รถเกี่ยว", cost: { money: 28000, mats: [] }, days: 1,
+    what: "เก็บพืชที่สุกแล้วครั้งละ 5×5 ช่อง และถางต้นเหี่ยวให้ • ใช้น้ำมันครั้งละ 1 ลิตร พลังงาน 2" },
 );
-repairCost.harvester = 2500; wearPerUse.harvester = 1;
+repairCost.harvester = 1500; wearPerUse.harvester = 1;
 
 // --- Feeder: feeds whoever was forgotten, just before the night counts who ate ---
 function feederNight() {
@@ -47,14 +47,16 @@ function droneMorning() {
 
 // --- Harvester: tool 17 ---
 gear[17] = "รถเกี่ยว";
-hints[17] = "แตะแปลงที่สุกเพื่อเก็บ 3×3 ช่อง • ใช้น้ำมันครั้งละ 1 ลิตร";
+hints[17] = "แตะแปลงที่สุกเพื่อเก็บ 5×5 ช่อง • ใช้น้ำมันครั้งละ 1 ลิตร";
 if (hasBig("harvester") && !bag.gear.includes(17)) bag.gear.push(17);
+const reapSize = 5;
 function reapField(x, y) {
+  const r = (reapSize - 1) / 2;
   if (!machineReady("harvester")) return say(s.big.harvester?.repair > s.day ? "รถเกี่ยวอยู่ที่ร้านซ่อม" : "รถเกี่ยวพัง • ส่งซ่อมที่คอม → เป้าหมายฟาร์ม");
   if (s.big.fuel < tractorFuel) return say("น้ำมันหมด • เติมที่คอม → เป้าหมายฟาร์ม");
   if (s.energy < 2) return say("พลังไม่พอขับรถเกี่ยว");
   let got = 0, cut = 0, full = false;
-  for (let a = x - 1; a <= x + 1; a++) for (let b = y - 1; b <= y + 1; b++) {
+  for (let a = x - r; a <= x + r; a++) for (let b = y - r; b <= y + r; b++) {
     const k = K(a, b), p = s.tiles[k];
     if (p?.kind !== "plant") continue;
     if (p.wilted) { s.tiles[k] = { kind: "soil" }; cut++; continue; }

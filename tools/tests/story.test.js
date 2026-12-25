@@ -24,7 +24,7 @@ module.exports = async (t) => {
       if (ownStories[k] && (!questions || !c.keep[2] || (itemBase(c.gift[0]) || 30) * c.gift[1] < 80 || itemBase(c.gift[0]) * c.gift[1] > 460 && c.gift[0] !== "p1")) o.bad.push(k + " question or gift " + questions + " " + itemBase(c.gift[0]) * c.gift[1]);
       o.cost[k] = Math.round(c.steps.flatMap((x) => x.items || []).reduce((n, [id, m]) => n + (id === "veg" ? 40 : itemBase(id)) * m, 0));
     }
-    for (const book of [undefined, 2]) {
+    for (const book of [undefined, 2, 3]) {
     const joined = mainStory.filter((c) => c.book === book).flatMap((c) => c.steps.filter((x) => x.k === "join").flatMap((x) => Object.keys(x.who)));
     if (new Set(joined).size !== joined.length) o.bad.push("asked twice");
     }
@@ -69,10 +69,15 @@ module.exports = async (t) => {
     o.second.light = both("light", () => spotJobs.beach.times).join(); o.second.nurse = both("nurse", () => Math.round(restFactor(1080, true) * 100)).join(); o.second.play = both("play", () => talkGain("บัว", 2)).join();
     o.second.guest = both("guest", () => { s.orders.made = 7; s.orders.list = []; return makeOrder().pay; }).map((n, i, a) => (i ? +(n / a[0]).toFixed(1) : 1)).join();
     const was = [...bag.seeds], day0 = s.day; for (let way = 0; way < 3; way++) { s.story.pick.seed = way; s.day = none.seed + 14 + way * 7; const b = [...bag.seeds], text = seedGift(); (o.second.seed ??= []).push(bag.seeds.reduce((n, x, i) => n + x - b[i], 0) + (text.includes("ธนาคารเมล็ด") ? "" : "?") + (bag.seeds.every((x, i) => x === b[i] || inSeason(i)) ? "" : "!")); s.day++; if (seedGift()) o.second.seed.push("daily"); } s.day = day0; was.forEach((n, i) => { bag.seeds[i] = n; }); s.story.pick.seed = 2; s.orders.list = [];
-    o.perks = tripMinutes() === trip - 5 && maxEnergy() === power + 10 && townZones.square.props.length === props - 1 && townZones.gate.props.some((q) => q[0] === "arch");
+    o.perks = tripMinutes() === trip - 5 && maxEnergy() === power + 10 && townZones.square.props.length === props - 2 && townZones.gate.props.some((q) => q[0] === "arch");
+    // The third notebook.
+    o.third = {}; o.third.loan = both("table", () => Math.round(loanRate(false) * 1e6)).join(); o.third.label = both("label", () => goodsPrice("p1", "C")).join();
+    s.day = none.deck + 10; const fz = () => countItem("store", "fz3") + countItem("bag", "fz3"), fz0 = fz(); const word = mudGift(); o.third.mud = fz() - fz0 + (word.includes("3 ถุง") ? "" : "?"); s.day++; if (mudGift()) o.third.mud += "daily";
+    s.day = 40; o.third.rain = 0; for (; s.day < 400; s.day++) { const w = rainWord(), soon = [1, 2, 3].find((n) => rainOn(s.day + n)); if (!!w !== (!rain() && !!soon) || (w && !w.includes(soon === 1 ? "พรุ่งนี้" : "อีก " + soon))) o.bad.push("rain word " + s.day); else if (w) o.third.rain++; } s.day = day0;
+    await stand("hill", sagaOf("rest").site); s.energy = 50; const cup = spotOffer(); cup?.run(); cup?.run(); o.third.tea = s.energy + (spotOffer()?.done ? "" : "?") + (cup?.key.startsWith("resttea") ? "" : cup?.text);
     s.skills[1] = 0; const t0 = skillTools[0]; s.skills[t0] = 0; for (let i = 0; i < 10; i++) addXp(t0, 1); o.school = s.skills[t0] === 12;
     leaveVillage(true); for (let i = 0; i < 20; i++) s.tiles["5," + (20 + i)] = { kind: "plant", crop: 0, age: 1, wet: false }; const wetNow = Object.values(s.tiles).filter((q) => q.wet).length; s.story.water = null; irrigate(); irrigate(); o.weir = Object.values(s.tiles).filter((q) => q.auto).length - wetNow; for (let i = 0; i < 20; i++) delete s.tiles["5," + (20 + i)];
-    noticeDeeds(); o.deeds = ["arch", "raft", "weir", "school", "bell", "guest", "seed", "light", "nurse", "play"].every((id) => s.life.deeds.some((d) => d.id === id)); s.life.deeds = [];
+    noticeDeeds(); o.deeds = ["arch", "raft", "weir", "school", "bell", "guest", "seed", "light", "nurse", "play", "rest", "screen", "deck", "label", "table"].every((id) => s.life.seen[id] === 1 && Object.keys(deedWords[id]).length >= 2 && Object.keys(deedWords[id]).every((w) => villagers[w])); s.life.deeds = [];
     // Nobody is walled in by the new buildings.
     o.open = Object.entries(townPlaces).filter(([k, q]) => k !== "farm" && !reach(q.zone, ...townZones[q.zone].places[k].at, 60)).map((q) => q[0]).join() || true;
     for (const w of villagerNames) { s.rel[w] = 65; known(w).ev = [0, 1, 2]; }
@@ -86,14 +91,15 @@ module.exports = async (t) => {
     if (town) leaveVillage(true); commitSave(); o.saved = JSON.stringify(s.story); return o;
   });
   t.check("stories are complete and every place can be reached", !r.bad.length, r.bad);
-  t.check("all twenty-eight stories can be played to the end", !Object.keys(r.play).length && r.all, r.play);
+  t.check("all thirty-three stories can be played to the end", !Object.keys(r.play).length && r.all, r.play);
   t.check("building takes some days, nothing costs a fortune", mainDays(r) && Object.values(r.cost).every((n) => n <= 1800), [r.days, r.cost]);
   for (const k of ["early", "strangers", "start", "gate", "hearts", "no", "perks", "school", "deeds", "open", "halfway", "resumed", "page", "shelf", "map"]) t.check("story: " + k, r[k] === true, r[k]);
   t.check("two buildings of one scene stand together", await p.evaluate(() => { s.story.done.guest = 1; s.story.done.arch = 1; applyStory(); return ["arch", "guesthouse"].every((n) => townZones.gate.props.some((q) => q[0] === n)); }));
   t.check("the second notebook gives what it says", r.second.light === "3,4" && r.second.nurse === "60,80" && r.second.guest === "1,1.1" && r.second.seed.join() === "6,2,4" && +r.second.play.split(",")[1] - r.second.play.split(",")[0] === 1, r.second);
+  t.check("the third notebook gives what it says", +r.third.loan.split(",")[0] === 2 * r.third.loan.split(",")[1] && r.third.label.split(",")[1] / r.third.label.split(",")[0] > 1.05 && r.third.mud === "3" && r.third.rain > 5 && r.third.tea === "62", r.third);
   t.check("the weir waters twelve plots a day, once", r.weir === 12, r.weir);
   t.check("no story is left over", r.left === 0, r.left);
   await p.reload(); await p.waitForTimeout(700);
   t.check("stories and buildings are in the save", await p.evaluate((q) => JSON.stringify(s.story) === q && townZones.gate.props.some((x) => x[0] === "arch") && !townZones.temple.props.some((x) => x[0] === "belltower"), r.saved), r.saved);
 };
-const mainDays = (r) => ["arch", "raft", "weir", "school", "bell", "guest", "seed", "light", "nurse", "play"].every((k) => r.days[k] >= 1 && r.days[k] <= 9);
+const mainDays = (r) => ["arch", "raft", "weir", "school", "bell", "guest", "seed", "light", "nurse", "play", "rest", "screen", "deck", "label", "table"].every((k) => r.days[k] >= 1 && r.days[k] <= 9);

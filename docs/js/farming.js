@@ -22,10 +22,10 @@ function walkable(x,y){
   return owned(x,y)&&!river(x,y)&&!house(x,y)&&!yards.has(k)&&
     !["jar","pond","orchard","sprinkler"].includes(s.tiles[k]?.kind)&&!(s.tiles[k]?.kind==="ditch"&&!s.tiles[k].bridge)&&resourceAt(x,y)<0;
 }
-// Test both sides of a diagonal for keyboard, bicycle and tap navigation.
+// Test both sides of a diagonal for keyboard, bicycle and tap navigation; in the village one open side is enough.
 function openStep(a,b,x,y){
   return Math.max(Math.abs(x-a),Math.abs(y-b))===1 &&
-    (x===a||y===b||(walkable(a,y)&&walkable(x,b)));
+    (x===a||y===b||(town?walkable(a,y)||walkable(x,b):walkable(a,y)&&walkable(x,b)));
 }
 function walk(x, y) {
   if (room >= 0) return false;

@@ -1,11 +1,11 @@
-const build="talk-074-02", files=[
+const build="book-075-02", files=[
  "js/villagers.js", "js/kinfolk.js",
  "js/townzones.js", "js/townscene.js", "js/village.js",
  "js/talk.js",
  "js/villagertalks.js",
  "js/villagerscenes.js",
  "js/propatlas.js", "js/villagerooms.js", "js/trades.js", "js/animalcare.js", "js/animalstore.js", "js/nextgoals.js", "js/farmhands.js", "js/saveslots.js", "js/tutorial.js", "js/farmsites.js", "js/helpview.js",
- "js/happenings.js", "js/townwords.js", "js/townlife.js", "js/sagas.js", "js/sagas2.js", "js/kinwords.js", "js/storyline.js", "js/caveatlas.js", "js/finds.js", "js/cavern.js", "js/homes.js", "js/disputes.js", "js/letters.js", "js/decisions.js", "js/kinspots.js", "js/kinfests.js", "js/talkstage.js", "js/pictures.js", "js/dye.js", "js/wardrobe.js", "js/icons.js",
+ "js/happenings.js", "js/townwords.js", "js/townlife.js", "js/sagas.js", "js/sagas2.js", "js/sagas3.js", "js/kinwords.js", "js/storyline.js", "js/caveatlas.js", "js/finds.js", "js/cavern.js", "js/stride.js", "js/homes.js", "js/disputes.js", "js/letters.js", "js/decisions.js", "js/kinspots.js", "js/kinfests.js", "js/talkstage.js", "js/pictures.js", "js/dye.js", "js/wardrobe.js", "js/icons.js",
  "js/festivaldata.js",
  "js/festivals.js",
  "js/lovestories.js",

@@ -154,7 +154,7 @@ function loop(t) {
           roomMove(rx+dx,ry+dy);
           step = walking;
         } else {
-          walk(s.x + Math.sign(a + b), s.y + Math.sign(b - a));
+          heldStep(Math.sign(a + b), Math.sign(b - a), t);
           step = walking>t?walking:t+80;
         }
       } else if (room < 0 && queue.length) {

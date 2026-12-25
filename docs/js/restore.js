@@ -71,6 +71,7 @@ async function restoreSave(input) {
       (data.fest && (typeof data.fest !== "object" || !Object.entries(data.fest).every(([id, u]) => festivals.some((f) => f.id === id) && Array.isArray(u) && u.length === 3 && u.every(Number.isSafeInteger) && u[1] >= 1 && u[1] <= 3))) ||
       (data.story && (typeof data.story !== "object" || !data.story.on || typeof data.story.on !== "object" || !data.story.done || typeof data.story.done !== "object" ||
         !Object.values(data.story.on).every((q) => q && Number.isSafeInteger(q.i) && q.i >= 0 && q.d && typeof q.d === "object") || !Object.values(data.story.done).every((n) => Number.isSafeInteger(n)) ||
+        (data.story.tea !== undefined && !Number.isSafeInteger(data.story.tea)) ||
         (data.story.pick && (typeof data.story.pick !== "object" || !Object.values(data.story.pick).every((n) => [0, 1, 2].includes(n)))))) ||
       (data.dex && (typeof data.dex !== "object" || !data.dex.got || typeof data.dex.got !== "object" || !Array.isArray(data.dex.bugs) || data.dex.bugs.length !== 2 || !data.dex.bugs.every(Number.isSafeInteger) ||
         !Object.entries(data.dex.got).every(([id, q]) => validItemId(id) && Array.isArray(q) && q.length === 3 && Number.isSafeInteger(q[0]) && q[0] > 0 && Number.isSafeInteger(q[1]) && Number.isFinite(q[2])))) ||

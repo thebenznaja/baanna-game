@@ -879,7 +879,114 @@ def crabhouse():
     for i in range(3): box(-.95, -.35, 1.12 + i * .16, 1.29 + i * .16, .0, .42 - i * .12, wood, .015)
     shoot(OUT("crabhouse"), 3.4, 2.8, 120)
 
-stage = {"tearow": (4, 1, 40), "teahouse": (3.6, 3, 140), "teadry": (2.6, 1.4, 48), "observatory": (3.2, 3.2, 150), "scope": (1.8, 1.4, 60), "campfire": (2.2, 2.2, 36), "mangrove": (2, 2, 98), "sprout": (.8, .8, 34), "babycrab": (.8, .8, 16), "crabhouse": (3.4, 2.8, 120),
+def resthut():
+    """Halfway shelter on the hill path: thatch on four posts, a bench around, a kettle that is always warm."""
+    dirt(1.6, 1.4, tufts=16, straw=8)
+    for i in range(11): a = i * .571; ball((1.32 * math.cos(a), 1.1 * math.sin(a), .06), R.uniform(.13, .2), stone(), (1, 1, .7), .25)
+    box(-1.15, 1.15, -.9, .9, 0, .2, base(), .04)
+    for x in (-1.0, 1.0):
+        for y in (-.75, .75): post(x, y, 1.72, .1)
+    for y in (-.72,): box(-.95, .95, y - .16, y + .2, .5, .57, pale); box(-.95, .95, y - .2, y - .14, .68, 1.02, wood)
+    box(-1.0, -.66, -.7, .6, .5, .57, pale)
+    for x, y in ((-.8, .5), (-.3, -.7), (.4, -.7), (.88, -.7)): box(x - .05, x + .05, y - .05, y + .05, .18, .5, deep)
+    lathe((.35, .15, .2), [(0, 0), (.24, 0), (.27, .16), (.2, .26), (0, .24)], mat("#a8553a", "#6f3222")); ball((.35, .15, .45), .1, mat("#ff9a3c", edge=0, glow=1.2), (1, 1, .4))
+    lathe((.35, .15, .5), [(0, 0), (.15, 0), (.19, .1), (.13, .23), (.05, .27), (0, .3)], mat("#4a4f58", "#2c3038")); tube((.35, .15, .8), (.35, .15, .86), .03, deep()); tube((.5, .2, .6), (.66, .26, .72), .03, iron())
+    lathe((-.78, -.1, .57), [(0, 0), (.05, 0), (.065, .08), (.05, .07), (0, .03)], white()); lathe((-.78, .16, .57), [(0, 0), (.05, 0), (.065, .08), (.05, .07), (0, .03)], white()); lathe((.1, -.66, .57), [(0, 0), (.05, 0), (.065, .08), (.05, .07), (0, .03)], white())
+    lathe((1.36, .85, 0), [(0, 0), (.2, 0), (.3, .2), (.28, .42), (.18, .5), (.2, .54), (0, .52)], mat("#8a4a30", "#5e2d1c")); lathe((1.36, .85, .52), [(0, 0), (.23, 0), (.2, .05), (0, .07)], pale())
+    for s in (1, -1): thatch(-1.4, 1.4, 0, 2.5, s * 1.2, 1.62, 6, 330)
+    tube((-1.46, 0, 2.54), (1.46, 0, 2.54), .07, bamboo, knots=.4)
+    lantern(-1.0, .86, 1.12, "#e2492f"); lantern(1.0, .86, 1.12, "#e2492f")
+    for i in range(3): tube((-1.42 + i * .1, 1.0 + i * .06, .02), (-1.13 + i * .03, .82 + i * .03, 1.2), .03, bamboo, knots=.4)
+    shoot(OUT("resthut"), 3.3, 3.0, 134)
+def skyscreen():
+    """Open-air picture screen on the star field: white cloth between bamboo masts, projector, cushions."""
+    dirt(1.9, 1.3, tufts=14, straw=6)
+    for x in (-1.5, 1.5):
+        tube((x, -.6, 0), (x, -.6, 2.5), .075, bamboo, knots=.35); tube((x, -.6, 1.5), (x * 1.18, -1.15, 0), .045, bamboo, knots=.4); ball((x, -.6, 2.54), .1, gold())
+    for z in (.62, 2.36): tube((-1.62, -.6, z), (1.62, -.6, z), .055, bamboo, knots=.4)
+    box(-1.36, 1.36, -.6, -.56, .72, 2.28, mat("#22304f", edge=0)); box(-1.28, 1.28, -.56, -.54, .8, 2.2, mat("#fdf6e2", "#f3e7c8", edge=0, glow=.35))
+    for i in range(9): x = -1.28 + i * .32; tube((x, -.56, 2.24), (x, -.58, 2.36), .014, deep()); tube((x, -.56, .76), (x, -.58, .62), .014, deep())
+    for x, z, r in ((-.86, 1.86, .035), (-.4, 1.98, .028), (.1, 1.78, .034), (.62, 1.95, .03), (.95, 1.62, .036), (-.95, 1.4, .028), (.42, 1.45, .026)): ball((x, -.535, z), r, mat("#ffb52e", edge=0, glow=.8), (1, .2, 1))
+    for x, h in ((-.9, .34), (-.45, .22), (.1, .4), (.62, .26), (.98, .36)): ball((x, -.54, .82), h, mat("#4f7f9a", edge=0), (1.1, .03, .8))
+    ball((.5, -.525, 1.14), .1, mat("#e8553c", edge=0), (1, .1, 1.1)); ball((-.12, -.525, 1.14), .1, mat("#3d9a5e", edge=0), (1, .1, 1.1))
+    box(.55, 1.05, .52, .95, .42, .48, pale); [box(x, x + .05, y, y + .05, 0, .42, deep) for x in (.57, .98) for y in (.55, .88)]
+    box(.64, .96, .6, .88, .48, .74, mat("#3f6486", "#2c4964")); tube((.8, .6, .62), (.76, .42, .66), .07, gold()); [lathe((x, .72, .84), [(0, -.03), (.12, -.03), (.12, .03), (0, .03)], iron()) for x in (.7, .9)]
+    for x, y, c in ((-1.0, .35, "#c8382f"), (-.5, .62, "#f2b632"), (-1.15, .85, "#4f86c6"), (-.1, .3, "#4f9a62"), (0, .95, "#a878c8")): ball((x, y, .1), .2, mat(c, edge=.2), (1.1, 1, .45))
+    for i in range(11): ball((-1.5 + i * .3, -.6, 2.5 - .13 * math.sin(i / 10 * math.pi)), .045, mat("#ffe08a", edge=0, glow=1.8))
+    shoot(OUT("skyscreen"), 3.7, 2.8, 130)
+def rootdeck():
+    """Lookout on stilts in the mangroves: a railed deck with a palm roof and a ladder down to the water."""
+    for x in (-1.1, 0, 1.1):
+        for y in (-.8, .8): tube((x * 1.08, y * 1.08, -.05), (x, y, .92), .07, deep)
+    for y in (-.8, .8): beam((-1.1, y, .3), (1.1, y, .75), .05, .05, wood); beam((-1.1, y, .75), (1.1, y, .3), .05, .05, wood)
+    box(-1.25, 1.25, -.95, .95, .88, .96, wood)
+    for i in range(14): box(-1.25 + i * .179, -1.25 + i * .179 + .167, -.95, .97, .95, 1.01, (pale, wood)[i % 2], .01)
+    for x in (-1.15, 1.15):
+        for y in (-.85, .85): box(x - .05, x + .05, y - .05, y + .05, 1.0, 2.2, deep)
+    for x in (-.4, .4, 1.15): box(x - .035, x + .035, .85, .92, 1.0, 1.44, wood)
+    beam((-.4, .885, 1.44), (1.15, .885, 1.44), .06, .06, pale); beam((-.4, .885, 1.22), (1.15, .885, 1.22), .04, .04, wood)
+    for z, w, m in ((1.44, .06, pale), (1.22, .04, wood)): beam((1.15, -.85, z), (1.15, .9, z), w, w, m); beam((-1.15, -.85, z), (1.15, -.85, z), w, w, m)
+    for s in (1, -1): thatch(-1.4, 1.4, 0, 2.86, s * 1.15, 2.12, 6, 330, )
+    tube((-1.46, 0, 2.9), (1.46, 0, 2.9), .065, bamboo, knots=.4)
+    for x in (-.98, -.56): tube((x, 1.42, 0), (x, .95, 1.12), .035, bamboo, knots=.4)
+    for i in range(5): z = .14 + i * .2; y = 1.42 - .47 * z / 1.12; tube((-1.0, y, z), (-.54, y, z), .028, bamboo())
+    ball((.25, .5, 1.12), .001, gold()); tube((.55, .55, 1.0), (.55, .55, 1.5), .03, iron()); tube((.42, .68, 1.62), (.72, .38, 1.5), .06, mat("#3f6486", "#2c4964"), .085)
+    box(-.1, .32, .92, .96, 1.24, 1.54, pale); ball((.11, .965, 1.37), .075, mat("#e8553c", edge=0), (1.3, .2, .8)); [tube((.11, .97, 1.37), (.11 + s * .14, .97, 1.46), .012, mat("#e8553c", edge=0)) for s in (-1, 1)]
+    for x, y, h in ((-1.5, -.5, .5), (1.5, .3, .42), (1.35, -.9, .55), (-1.4, .5, .36)):
+        for i in range(4): a = i * 1.6; tube((x + .16 * math.cos(a), y + .16 * math.sin(a), 0), (x, y, h * .5), .025, deep)
+        tuft((x, y, h * .45), h * .7, 12, ("#6fae52", "#3f7a3a"))
+    lantern(-1.15, .92, 1.7)
+    shoot(OUT("rootdeck"), 3.4, 3.2, 150)
+def goodshall():
+    """Open hall for the village's own goods: shelves of jars and cloth, a counter with stamped labels, red cloth roof edge."""
+    box(-1.65, 1.65, -.95, .95, 0, .2, base(), .04)
+    box(-1.5, 1.5, -.8, -.1, .2, 1.6, mat("#5a3a22", edge=0)); F.board_wall(1, 1.52, -.84, .5, .2, 1.72, pale)
+    obj([P(q) for q in ((1.54, -.98, 1.66), (1.54, .98, 1.66), (1.54, 0, 2.5))], [(0, 1, 2)], pale())
+    for x in (-1.55, 0, 1.55): box(x - .06, x + .06, .72, .84, .2, 1.6, deep)
+    for z in (.62, .98, 1.32):
+        box(-1.46, 1.46, -.12, .16, z, z + .05, pale)
+        for i in range(12):
+            x = -1.34 + i * .244; k = (i * 5 + int(z * 10)) % 5
+            if k < 2: lathe((x, .03, z + .05), [(0, 0), (.08, 0), (.085, .13), (.055, .17), (0, .17)], mat(("#e0a94a", "#c25a3a", "#8fae4a")[i % 3], edge=.2)); lathe((x, .03, z + .215), [(0, 0), (.065, 0), (.055, .04), (0, .05)], cream())
+            elif k == 2: box(x - .1, x + .1, -.06, .12, z + .05, z + .15, mat("#4f86c6")); box(x - .09, x + .09, -.05, .12, z + .15, z + .22, mat("#d8443a"))
+            elif k == 3: lathe((x, .03, z + .05), [(0, 0), (.09, 0), (.11, .1), (.1, .09), (0, .04)], mat("#c9964f", "#8f6530", scale=3))
+            else: box(x - .08, x + .08, -.02, .1, z + .05, z + .2, mat("#f2dfb4")); box(x - .04, x + .04, .1, .11, z + .1, z + .16, mat("#c8382f", edge=0))
+    box(-1.2, .5, .52, .84, .2, .74, wood); box(-1.27, .57, .47, .9, .74, .8, pale)
+    for i in range(5): box(-1.1 + i * .3, -.9 + i * .3, .6, .74, .8, .92, mat("#f5e6bd")); box(-1.05 + i * .3, -.95 + i * .3, .74, .755, .83, .89, mat("#c8382f", edge=0))
+    lathe((.42, .66, .8), [(0, 0), (.05, 0), (.03, .06), (.045, .14), (0, .16)], deep())
+    for s, e, z in ((1, 1.2, 1.62), (-1, 1.15, 1.66)): tiles(-1.85, 1.85, slope(0, 2.55, s * e, z, .07), BLUE, 9)
+    beam((-1.9, 0, 2.57), (1.9, 0, 2.57), .1, .1, deep)
+    for s in (-1, 1): finial((s * 1.88, 0, 2.6), (s, 0), .36)
+    box(-.72, .72, 1.02, 1.09, 1.3, 1.66, pale, .03); ball((0, 1.1, 1.48), .12, mat("#f2b632", edge=0), (1, .15, 1)); [ball((x, 1.1, 1.48), .055, mat("#4f9a62", edge=0), (2.4, .2, 1)) for x in (-.36, .36)]
+    for i in range(9): x = -1.6 + i * .4; box(x - .13, x + .13, 1.17, 1.19, 1.42 - .05 * (i % 2), 1.6, mat(("#d8443a", "#fff3d2")[i % 2], edge=.2)) if abs(x) > .8 else None
+    pot(-1.75, 1.15, .95); pot(1.8, 1.15, .95, ("#ffd23c", "#fff6e4", "#f0b02e"))
+    shoot(OUT("goodshall"), 4.0, 3.0, 132)
+def roundhall():
+    """Round open hall with one round table and no head seat."""
+    lathe((0, 0, 0), [(0, 0), (1.72, 0), (1.7, .16), (0, .18)], base()); steps(0, 1.62, 1, 1.0, .1)
+    for i in range(8): a = i * math.tau / 8 + math.pi / 8; post(1.42 * math.cos(a), 1.42 * math.sin(a), 1.7, .085)
+    for i in range(16): a, b = i * math.tau / 16 + math.pi / 8, (i + 1) * math.tau / 16 + math.pi / 8; beam((1.42 * math.cos(a), 1.42 * math.sin(a), 1.7), (1.42 * math.cos(b), 1.42 * math.sin(b), 1.7), .08, .1, deep)
+    lathe((0, 0, .17), [(0, 0), (.16, 0), (.12, .38), (0, .38)], deep()); lathe((0, 0, .55), [(0, 0), (.62, 0), (.64, .05), (.6, .08), (0, .08)], pale())
+    for i in range(9):
+        a = i * math.tau / 9 + .25; x, y = .98 * math.cos(a), .98 * math.sin(a)
+        lathe((x, y, .17), [(0, 0), (.14, 0), (.15, .2), (.16, .24), (0, .25)], (wood, pale, deep)[i % 3]())
+    box(-.17, .17, -.1, .14, .63, .67, mat("#2f6a4c")); box(-.15, .15, -.08, .12, .67, .68, cream())
+    for i in range(5): a = i * 1.256 + .5; lathe((.42 * math.cos(a), .42 * math.sin(a), .63), [(0, 0), (.04, 0), (.05, .07), (.04, .06), (0, .03)], white())
+    n = 14
+    for ring, (r0, z0, r1, z1) in enumerate(((1.85, 1.62, .9, 2.24), (.86, 2.3, .1, 2.86))):
+        for i in range(n * 4):
+            a = i * math.tau / (n * 4)
+            for k in range(6 if ring == 0 else 5):
+                f = (k + .5 * (i % 2)) / 6; r = r0 + (r1 - r0) * f; z = z0 + (z1 - z0) * f
+                ball((r * math.cos(a), r * math.sin(a), z), .13 * (r / r0) ** .5, mat(("#b8622e", "#a85428", "#c87038")[(i + k) % 3], edge=.15), (1.0, 1.0, .5))
+        lathe((0, 0, z0 - .06), [(r0 - .06, 0), (r1, z1 - z0), (r1 - .05, z1 - z0 - .03), (r0 - .16, -.02)], mat("#7a4425"))
+    lathe((0, 0, 2.18), [(0, 0), (.84, 0), (.84, .12), (0, .12)], deep())
+    lathe((0, 0, 2.84), [(0, 0), (.14, 0), (.1, .1), (.13, .2), (.03, .42), (0, .46)], gold())
+    for i in (1, 2): a = i * math.tau / 8 + math.pi / 8; lantern(1.42 * math.cos(a), 1.42 * math.sin(a) + .1, 1.16)
+    for x, y in ((-1.75, 1.0), (1.75, 1.0)): pot(x, y, 1)
+    shoot(OUT("roundhall"), 4.2, 4.0, 142)
+stage = {"resthut": (3.3, 3.0, 134), "skyscreen": (3.7, 2.8, 130), "rootdeck": (3.4, 3.2, 150), "goodshall": (4.0, 3.0, 132), "roundhall": (4.2, 4.0, 142),
+         "tearow": (4, 1, 40), "teahouse": (3.6, 3, 140), "teadry": (2.6, 1.4, 48), "observatory": (3.2, 3.2, 150), "scope": (1.8, 1.4, 60), "campfire": (2.2, 2.2, 36), "mangrove": (2, 2, 98), "sprout": (.8, .8, 34), "babycrab": (.8, .8, 16), "crabhouse": (3.4, 2.8, 120),
          "guesthouse": (4.4, 3.4, 128), "seedbank": (3.2, 3.2, 134), "lighthouse": (2.6, 2.6, 176), "nurseboat": (4.2, 1.5, 84), "playstage": (4.0, 3.0, 142), "arch": (4.3, 1.3, 132), "raft": (3.6, 2, 104), "weir": (4, 1.7, 66), "school": (4.1, 3.1, 128), "belltower": (2.3, 2.5, 178), "medbell": (1, .9, 54), "worksite": (2.1, 1.5, 58), "tinbox": (.7, .6, 22), "guitar": (1.2, .5, 40), "pot1": (.7, .6, 36), "kite": (1, .6, 46), "peddler": (2, 1, 80), "shell": (.7, .4, 22), "paper": (.7, .7, 16), "mango1": (.7, .6, 20), "book1": (.7, .6, 18), "medbag": (.9, .6, 28), "flowbasket": (.8, .7, 32), "turtle": (1.3, 1, 34), "handcart": (2, 1.5, 58), "fallen": (2.6, 1.6, 48),
          "clinic": (3, 2, 122), "library": (3, 2, 146), "coop": (3.4, 2, 122), "bakery": (3, 2, 142), "temple": (3, 4, 158), "chedi": (2, 2, 108), "watgate": (3.6, .6, 112), "banyan": (3.4, 3.4, 142),
          "shade": (2, 2, 92), "blossom": (2, 2, 88), "golden": (2, 2, 88), "bush": (1.2, 1.2, 34), "palm2": (2, 2, 128), "stall_blue": (2, 1.4, 84), "stall_gold": (2, 1.4, 84), "stall_red": (2, 1.4, 84), "stall_plum": (2, 1.4, 84),

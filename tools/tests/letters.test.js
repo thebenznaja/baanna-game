@@ -71,6 +71,6 @@ module.exports = async (t) => {
   t.check("a new shirt is noticed once", r.praise[0] && !r.praise[1], r.praise);
   t.check("clothes change the farmer; the first ones stay as drawn", r.look && r.old && r.same === "#433469", r);
   t.check("old and odd saves get the first clothes", r.odd === '[["s3"],{"shirt":"s0","pants":"p0","cloth":"c0"}]' && r.none === '{"shirt":"s0","pants":"p0","cloth":"c0"}', [r.odd, r.none]);
-  t.check("every news event, chapter and dish has a picture", r.news === 30 && r.chapters === 10 && r.meals, r);
+  t.check("every news event, chapter and dish has a picture", r.news === 30 && r.chapters === 15 && r.meals, r);
   await p.close();
 };
