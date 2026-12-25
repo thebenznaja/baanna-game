@@ -371,4 +371,4 @@ srcPet.onload = () => {
   ctx.putImageData(buf, 0, 0);
   atlasReady=true;
 };
-srcPet.src = "assets/animals.png";
+srcPet.src = "assets/animals.webp";

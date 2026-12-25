@@ -1,11 +1,11 @@
-const build="book-075-02", files=[
+const build="smooth-076-01", files=[
  "js/villagers.js", "js/kinfolk.js",
  "js/townzones.js", "js/townscene.js", "js/village.js",
  "js/talk.js",
  "js/villagertalks.js",
  "js/villagerscenes.js",
  "js/propatlas.js", "js/villagerooms.js", "js/trades.js", "js/animalcare.js", "js/animalstore.js", "js/nextgoals.js", "js/farmhands.js", "js/saveslots.js", "js/tutorial.js", "js/farmsites.js", "js/helpview.js",
- "js/happenings.js", "js/townwords.js", "js/townlife.js", "js/sagas.js", "js/sagas2.js", "js/sagas3.js", "js/kinwords.js", "js/storyline.js", "js/caveatlas.js", "js/finds.js", "js/cavern.js", "js/stride.js", "js/homes.js", "js/disputes.js", "js/letters.js", "js/decisions.js", "js/kinspots.js", "js/kinfests.js", "js/talkstage.js", "js/pictures.js", "js/dye.js", "js/wardrobe.js", "js/icons.js",
+ "js/happenings.js", "js/townwords.js", "js/townlife.js", "js/sagas.js", "js/sagas2.js", "js/sagas3.js", "js/kinwords.js", "js/storyline.js", "js/caveatlas.js", "js/finds.js", "js/cavern.js", "js/stride.js", "js/smooth.js", "js/homes.js", "js/disputes.js", "js/letters.js", "js/decisions.js", "js/kinspots.js", "js/kinfests.js", "js/talkstage.js", "js/pictures.js", "js/dye.js", "js/wardrobe.js", "js/icons.js",
  "js/festivaldata.js",
  "js/festivals.js",
  "js/lovestories.js",
@@ -121,18 +121,18 @@ const build="book-075-02", files=[
  "assets/village-map.webp",
  "assets/kitchen.webp",
  "assets/builder.webp",
- "assets/animals.png",
- "assets/buildings.png",
- "assets/farmer.png",
+ "assets/animals.webp",
+ "assets/buildings.webp",
+ "assets/farmer.webp",
  "assets/icon-180.png",
  "assets/icon-192.png",
  "assets/icon-512.png",
  "assets/joy.webp",
  "assets/meadow.webp",
- "assets/rooms.png",
+ "assets/rooms.webp",
  "assets/scratch.webp",
  "assets/views.webp",
- "assets/walking.png",
+ "assets/walking.webp",
  "css/game.css",
  "css/hud.css",
  "index.html",
@@ -176,7 +176,7 @@ const urls=files.map(name=>new URL(name,base).href);
 const known=new Set(urls);
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
- await cache.addAll(urls.map(url=>new Request(url,{cache:"reload"})));
+ await cache.addAll(urls.map(url=>new Request(url,{cache:"no-cache"})));
 })()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key);

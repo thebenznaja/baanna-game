@@ -52,8 +52,8 @@ const {box,poly,tile,oval,shade,shape,ball}=drawingTools(g);
 let facing=1,moved=-500;
 const art = new Image(),
   man = new Image();
-art.src = "assets/buildings.png";
-man.src = "assets/farmer.png";
+art.src = "assets/buildings.webp";
+man.src = "assets/farmer.webp";
 const positions = [
   [5, 15, 106, "เล้าไก่"],
   [0, 5, 141, "คอกควาย"],

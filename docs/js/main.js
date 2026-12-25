@@ -136,6 +136,7 @@ function loop(t) {
   if(planning){if(t-last>40){last=t;draw()}return}
   if(t-last<6)return;
   if(t-last<32&&!busy(t))return;
+  if(typeof watchSpeed==="function")watchSpeed(t);
   if (!help.open && !panel.open && !document.hidden && !(typeof titleShown !== "undefined" && titleShown)) {
     const minutes = last ? Math.min(0.3, (t - last) / 1000) : 0;
     s.t += minutes;

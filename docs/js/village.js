@@ -222,7 +222,7 @@ function leaveVillage(quiet = false) {
 // --- From scene to scene ---
 let zoneFade = -1e9;
 const zoneHere = () => zoneOf(townUnit(s.x, s.y)[0]);
-function showZone(zone) { zoneFade = performance.now(); say(townZones[zone].name); }
+function showZone(zone) { dropZonePictures(zone); zoneFade = performance.now(); say(townZones[zone].name); }
 // Puts the player near a map unit of another scene; nothing happens when it is this one.
 function hopTo(u, v) {
   if (zoneOf(u) === zoneHere()) return false;

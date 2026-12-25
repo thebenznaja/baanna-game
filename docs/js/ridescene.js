@@ -9,7 +9,7 @@ let trip = null; // { shots, n, z, back, fast, stop, offer, ... } while the scen
 const roadThings = {
   mango: ["wild30", 0, 0, 157, 157, 6.2], rock: ["wild30", 0, 167, 157, 146, 1.1], grass: ["wild30", 0, 313, 157, 150, 1.1],
   bamboo: ["bamboo", 0, 0, 220, 224, 7], banana: ["banana31", 0, 0, 240, 300, 4.2], bananaYoung: ["banana_young", 230, 0, 250, 214, 2.6],
-  house: ["buildings.png", 1024, 512, 512, 512, 8.4], hut: ["buildings.png", 0, 0, 512, 512, 5.2], sala: ["road_things", ...roadAtlas.sala, 5.2], palm: ["road_things", ...roadAtlas.palm, 9], pole: ["road_things", ...roadAtlas.pole, 8], flame: ["road_things", ...roadAtlas.flame, 7], sign: ["road_things", ...roadAtlas.gate, 3.6], barn: ["buildings.png", 1024, 0, 512, 512, 6],
+  house: ["buildings", 1024, 512, 512, 512, 8.4], hut: ["buildings", 0, 0, 512, 512, 5.2], sala: ["road_things", ...roadAtlas.sala, 5.2], palm: ["road_things", ...roadAtlas.palm, 9], pole: ["road_things", ...roadAtlas.pole, 8], flame: ["road_things", ...roadAtlas.flame, 7], sign: ["road_things", ...roadAtlas.gate, 3.6], barn: ["buildings", 1024, 0, 512, 512, 6],
   cow: ["life-pets", 0, 256, 256, 256, 1.9], buffalo: ["life-pets", 256, 256, 256, 256, 2],
 };
 // side: where the canal runs (0 none); slope and curve bend the road; near: the z the camera shows first.
@@ -110,7 +110,7 @@ function paintGround(o, v, scale) {
 // --- One frame ---
 let rideGround = { key: "" };
 function drawRideScene(now) {
-  const o = rideShots[trip.shots[trip.n]], v = rideView(o), k = c.width / innerWidth, ready = ["wild30", "buildings.png", "bamboo", "banana31", "road_things"].every((n) => thingSheet(n).naturalWidth);
+  const o = rideShots[trip.shots[trip.n]], v = rideView(o), k = c.width / innerWidth, ready = ["wild30", "buildings", "bamboo", "banana31", "road_things"].every((n) => thingSheet(n).naturalWidth);
   const key = [o.name, c.width, c.height, seasonTone(), ready, !!titleArt.base.naturalWidth].join();
   if (rideGround.key !== key) rideGround = { key, art: paintGround(o, v, k) };
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(rideGround.art, 0, 0); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingQuality = "high";

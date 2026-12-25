@@ -2,7 +2,7 @@
   "profileName": "baanna_iso_prop",
   "assetCategory": "world_prop",
   "anchor": "bottom-center",
-  "description": "BaanNa painted HD isometric prop (trees, rocks, crops, furniture) that matches docs/assets/wild30.webp and buildings.png",
+  "description": "BaanNa painted HD isometric prop (trees, rocks, crops, furniture) that matches docs/assets/wild30.webp and buildings.webp",
   "mode": "concept",
   "quant": "nvfp4",
   "noLightning": true,

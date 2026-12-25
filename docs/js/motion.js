@@ -36,7 +36,7 @@ actor.onload = () => {
   }
   cotton.getContext("2d").putImageData(base,0,0);
 };
-actor.src = "assets/walking.png";
+actor.src = "assets/walking.webp";
 function soundReady() {
   try {
     if (!s.mute) {

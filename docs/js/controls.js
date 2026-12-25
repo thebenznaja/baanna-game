@@ -20,6 +20,7 @@ c.addEventListener("wheel",e=>{
   const delta=Math.min(.12,Math.abs(e.deltaY)*(e.deltaMode ? .04 : .0012));
   setZoom((room>=0?roomView.zoom:cameraZoom)*Math.exp(-Math.sign(e.deltaY)*delta));
 },{passive:false});
+let sharpness = 2; // screen pixels drawn per page pixel, at most; smooth.js lowers it on a slow device
 function resize() {
   const shortSide=Math.min(innerWidth,innerHeight);
   const base=shortSide<=520 || innerWidth<innerHeight
@@ -33,7 +34,7 @@ function resize() {
   H = innerHeight / scale;
   let ratio = Math.min(
     devicePixelRatio || 1,
-    2,
+    sharpness,
     Math.sqrt(4100000 / (innerWidth * innerHeight)),
   );
   if(c.width===Math.round(innerWidth*ratio)&&c.height===Math.round(innerHeight*ratio))return;

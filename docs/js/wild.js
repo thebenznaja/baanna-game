@@ -91,8 +91,13 @@ function seasonGround(){
       strength:(Math.random()<.5?-1:1)*(.65+Math.random()*.55)*[.85,1.12,.72][season()]});
   }
   if(!fieldAtlas.naturalWidth)return false;
+  if(typeof layGround==="function"&&!talkCam&&layGround("farm"+season(),(camX-camY)*24-W/2,(camX+camY)*12-H/2,(q,u,v,w,h)=>paintField(q,-u,-v,w,h)))return true;
+  paintField(g,W/2-(camX-camY)*24,H/2-(camX+camY)*12,W,H);
+  return true;
+}
+// The season's grass over a W × H area whose world origin lies at (u, v).
+function paintField(g,u,v,W,H){
   // Mirror adjacent patches around their shared edges, anchored to world coordinates.
-  const u=W/2-(camX-camY)*24,v=H/2-(camX+camY)*12;
   for(let i=Math.floor(-u/760);u+i*760<W;i++){
     for(let j=Math.floor(-v/380);v+j*380<H;j++){
       g.save();
@@ -102,7 +107,6 @@ function seasonGround(){
       g.restore();
     }
   }
-  return true;
 }
 function fieldBreeze(x,y){
   if(stillCrops?.matches)return 0;

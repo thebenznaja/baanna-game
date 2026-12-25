@@ -25,7 +25,7 @@ function timber(x,y,w,d,h,top="#e4a356",front="#ab6235",side="#784022"){
 // Reproject the original room atlas onto two vertical walls and the floor.
 // The room art has six 512px cells. The pig pen shares the straw barn.
 const roomArt=new Image();
-roomArt.src="assets/rooms.png";
+roomArt.src="assets/rooms.webp";
 const wallSamples=[
  [199,3,201,103],[104,4,240,143],[167,3,190,147],
  [179,6,188,108],[179,6,188,108],[54,3,96,96]

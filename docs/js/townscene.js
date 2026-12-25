@@ -48,7 +48,9 @@ function zoneThings(zone, left, now) {
   const z = townZones[zone];
   return [...z.props, ...edgeTrees(zone), ...(z.fences ??= zoneFence(z))].map(([name, x, y, k]) => [name === "pavilion" ? y - 6 : y, left + x, () => zoneProp(name, k, now, x, y)]);
 }
-function drawZoneGround(zone, x, y, now) {
+// Everything of the ground that stands still, for a W × H area with the scene's corner at (x, y).
+function paintZoneGround(g, zone, x, y, W, H) {
+  const box = (a, b, w, h, col) => { g.fillStyle = col; g.fillRect(a, b, w, h); };
   const z = townZones[zone];
   // Past the borders the edge of the picture carries on, darker, so a wide screen has no empty bars.
   const side = townSheet("zone_" + zone), over = side.naturalWidth && (x > 0 || y > 0 || x + z.w < W || y + z.h < H);
@@ -65,6 +67,10 @@ function drawZoneGround(zone, x, y, now) {
   const img = townSheet("zone_" + zone);
   if (img.naturalWidth) { const k = img.naturalWidth / z.w; g.imageSmoothingQuality = "high"; g.drawImage(img, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k, x + x0, y + y0, x1 - x0, y1 - y0); }
   else for (const r of z.roads) { g.lineWidth = r[0]; g.strokeStyle = "#dfb87a"; g.beginPath(); for (let i = 1; i < r.length; i += 2) g[i > 1 ? "lineTo" : "moveTo"](x + r[i], y + r[i + 1]); g.stroke(); }
+}
+function drawZoneGround(zone, x, y, now) {
+  const z = townZones[zone], ready = meadow.naturalWidth && townSheet("zone_" + zone).naturalWidth;
+  if (!ready || talkCam || !layGround(zone + season(), -x, -y, (q, u, v, w, h) => { q.fillStyle = "#1f3b22"; q.fillRect(0, 0, w, h); paintZoneGround(q, zone, -u, -v, w, h); })) paintZoneGround(g, zone, x, y, W, H);
   // Glints drifting on the water.
   g.fillStyle = "#ffffff";
   if (z.water) for (let i = 0; i < 46; i++) {
