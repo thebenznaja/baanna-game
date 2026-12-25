@@ -38,8 +38,8 @@ module.exports = async (t) => {
     o.water = treeSpots.every(([x, y]) => inWater(townZones.mangrove, x, y));
     // The three days in the far scenes: real dates, and both new games at their best and worst.
     leaveVillage(true); const dayOf = (id) => { for (let d = s.day; d < s.day + 400; d++) if (holidaysOn(d).some((h) => h.id === id)) return d; };
-    const btns = () => [...panel.querySelectorAll(".talkButtons button")], back = () => getComputedStyle(panel.querySelector(".talkView")).backgroundImage;
-    const play = (id) => { const f = festivals.find((x) => x.id === id); s.day = dayOf(id); s.t = (f.hours[0] - 6) * 60 + 5; delete s.fest[id]; enterVillage(f.place); joinFestival(f); o.behind = (o.behind ?? true) && back().includes("back_" + f.place); for (let i = 0; i < 12 && btns().length === 1; i++) btns()[0].click(); btns()[0].click(); btns()[0].click(); return festRun; };
+    const btns = () => [...panel.querySelectorAll(".talkButtons button")];
+    const play = (id) => { const f = festivals.find((x) => x.id === id); s.day = dayOf(id); s.t = (f.hours[0] - 6) * 60 + 5; delete s.fest[id]; enterVillage(f.place); joinFestival(f); o.behind = (o.behind ?? true) && (draw(), stagePlans.get(scene).live && zoneHere() === f.place); for (let i = 0; i < 12 && btns().length === 1; i++) btns()[0].click(); btns()[0].click(); btns()[0].click(); return festRun; };
     let run = play("starfall"); clearInterval(run.timer); for (let i = 0; i < 11; i++) { run.step(); if (run.star) run.star.click(); } o.meteors = s.fest.starfall[1] === 3 && countItem("bag", "p1") === 3; panel.close();
     draw(); leaveVillage(true); run = play("starfall"); clearInterval(run.timer); for (let i = 0; i < 11; i++) run.step(); o.asleep = s.fest.starfall[1] === 1; panel.close(); leaveVillage(true);
     for (const [good, stars] of [[true, 3], [false, 1]]) {

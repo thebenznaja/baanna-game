@@ -329,7 +329,9 @@ function ground(x, y, n, p) {
     }
   }
 }
+let talkCam = null; // set while the scene behind a talk is drawn (talkstage.js)
 function place(x, y) {
+  if (talkCam) { const k = c.width / W; return g.setTransform(k, 0, 0, k, k * x, k * (y - talkCam.lift)); }
   let a = c.width / W,
     b = c.height / H;
   g.setTransform(a, 0, 0, b, a * x, b * y);

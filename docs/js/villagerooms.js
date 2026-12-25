@@ -305,39 +305,24 @@ function hallParts(place) {
   townRooms[place].live?.(list);
   return list;
 }
-// The empty room as a picture, behind the talk page.
-const roomPictures = {};
-function roomPicture(place) {
-  const m = s.t < 650 ? 0 : s.t < 750 ? 1 : 2, key = place + m + rain();
-  if (roomPictures[key]) return roomPictures[key];
-  const ready = townSheet("room_props").naturalWidth && townSheet("room_" + place).naturalWidth;
-  const el = document.createElement("canvas"), before = hc, inside = hall;
-  el.width = 1280; el.height = 800;
-  hc = el.getContext("2d"); useSize(place); hallWall = 170;
-  hc.fillStyle = roomTint(townRooms[place].wall, 0.7); hc.fillRect(0, 0, 1280, 800);
-  hc.setTransform(4, 0, 0, 4, 560, 300);
-  try { drawShell(place); for (const [, fn] of hallParts(place).sort((a, b) => a[0] - b[0])) fn(); }
-  finally { useSize(inside); hc = before; }
-  const url = "url(" + el.toDataURL("image/jpeg", 0.86) + ")";
-  if (ready) roomPictures[key] = url; // otherwise try again when the art is in
-  return url;
-}
-
 let hallView = [0, 0, 1]; // screen position of tile (0, 0) and the scale
 function drawHall() {
   const now = performance.now(), remain = Math.min(1, Math.max(0, (walking - now) / duration));
   camX = s.x + (fromX - s.x) * remain; camY = s.y + (fromY - s.y) * remain;
-  moveFolk(Math.min(0.2, (now - townLast) / 1000)); townLast = now;
+  if (!talkCam) { moveFolk(Math.min(0.2, (now - townLast) / 1000)); townLast = now; }
   const [i, j] = hallTile(s.x, s.y);
   if (j >= hallD && now >= walking) { leaveHall(); return drawTown(); }
   if (!panel.open && !help.open && !queue.length && now >= walking) {
     if (talkGoal) { const who = talkGoal; talkGoal = null; if (folk[who]?.seat && folkGap(who) <= 46) { faceFolk(who); openTalk(who); } }
     if (propGoal) { const p = propGoal; propGoal = null; if (nearTile(p, i, j)) useProp(p); }
   }
+  let k, ox, oy;
   // Sized to show the whole room at 100% zoom; zooming still makes it larger or smaller.
-  const k = Math.max(0.8, Math.min(1.7, W * cameraZoom / ((hallW + hallD) * 24 + 38), H * cameraZoom / ((hallW + hallD) * 12 + hallTop + 92))), [fx, fy] = hp(camX - hallAt, camY - hallAt);
+  k = Math.max(0.8, Math.min(1.7, W * cameraZoom / ((hallW + hallD) * 24 + 38), H * cameraZoom / ((hallW + hallD) * 12 + hallTop + 92))); let [fx, fy] = hp(camX - hallAt, camY - hallAt);
+  if (talkCam && folk[scene.who]?.seat) fx = talkGap(fx, hp(...folk[scene.who].seat)[0]);
   const hold = (at, size, lo, hi) => (size >= (hi - lo) * k ? size / 2 - (lo + hi) / 2 * k : Math.min(-lo * k, Math.max(size - hi * k, size / 2 - at * k)));
-  const ox = hold(fx, W, -hallD * 24 - 12, hallW * 24 + 12), oy = hold(fy - 20, H, -hallWall - 70, (hallW + hallD) * 12 + 90);
+  ox = hold(fx, W, -hallD * 24 - 12, hallW * 24 + 12); oy = hold(fy - 20, H, -hallWall - 70, (hallW + hallD) * 12 + 90);
+  if (talkCam) { const f = folk[scene.who]?.seat, q = f && hp(...f), near = q && Math.abs(q[0] - fx) < 170; k = 1; ox = W / 2 - (near ? (fx + q[0]) / 2 : fx); oy = H * talkCam.ay - (near ? Math.max(fy, q[1]) : fy); }
   hallView = [ox, oy, k];
   place(0, 0); box(0, 0, W, H, roomTint(townRooms[hall].trim, 0.42));
   const at = (x, y) => { place(ox + x * k, oy + y * k); g.scale(k, k); };
@@ -350,6 +335,7 @@ function drawHall() {
   list.sort((a, b) => a[0] - b[0]);
   for (const [, fn] of list) fn();
   if (s.t >= 750) { place(0, 0); box(0, 0, W, H, "#ff9a3a1c"); at(0, 0); }
+  if (talkCam) return place(0, 0);
   const near = nearProp();
   for (const p of townRooms[hall].props) {
     if (!p.icon) continue;

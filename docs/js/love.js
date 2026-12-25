@@ -185,7 +185,7 @@ placeOf = function (who, minutes = s.t) {
 };
 function addSpouse(actors) {
   const who = spouseHome();
-  if (who) actors.push({ x: homeSpot[0], y: homeSpot[1], draw() { g.scale(roomFarmerScale, roomFarmerScale); sevenAtHome(who, performance.now()); if (!talkedToday(who)) townText("💬", 0, -90, 11, "#ffd84d", "#7a2a12"); } });
+  if (who) actors.push({ x: homeSpot[0], y: homeSpot[1], draw() { g.scale(roomFarmerScale, roomFarmerScale); sevenAtHome(who, performance.now()); if (!talkCam && !talkedToday(who)) townText("💬", 0, -90, 11, "#ffd84d", "#7a2a12"); } });
 }
 function tapSpouse(u, v) {
   const who = spouseHome(), [a, b] = floorPoint(...homeSpot);

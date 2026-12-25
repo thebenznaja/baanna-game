@@ -59,6 +59,17 @@ function npcFace(who, size, mood = 0) {
   return el;
 }
 
+// Half-body portrait without a background, like the farmer's (tools/art/talkcut.py).
+function talkBust(el, who, mood = 0) {
+  const v = villagers[who], sheet = who === "บัว" ? ["npc_bua", 6, 1, { 1: 1, 2: 2 }[mood] || 0, 0] : womenFace(who) ? ["talk_women", 7, 1, v.wrow, 0] : v.kin ? ["talk_kin", 5, 3, mood, v.row] : ["talk_men", 5, 8, mood, v.row];
+  const [name, cols, rows, x, y] = sheet;
+  el.classList.add("bust"); el.classList.toggle("elder", name === "talk_men" || name === "talk_kin");
+  el.dataset.who = who;
+  el.style.backgroundImage = "url(assets/" + name + ".webp)";
+  el.style.backgroundSize = cols * 100 + "% " + rows * 100 + "%";
+  el.style.backgroundPosition = (x / (cols - 1)) * 100 + "% " + (rows > 1 ? (y / (rows - 1)) * 100 : 0) + "%";
+}
+
 // --- The scene ---
 let scene = null; // { who, log, mode, mood, gain }
 function openTalk(who) {
@@ -207,10 +218,7 @@ function drawScene({ speaker, line, mood = 0, farmer = 3, buttons, choices, next
   scene.log.push([speaker, line]);
   panel.replaceChildren();
   const view = shopEl("div", "talkView" + (choices ? " asking" : "") + (speaker ? "" : " setting")), top = shopEl("div", "talkTop"), badge = shopEl("div", "talkBadge"), tools = shopEl("div", "talkTools");
-  const at = townPlaces[scene.at];
-  view.style.setProperty("--at", scene.at === "bakery" ? "center 40%" : Math.round(Math.max(0, Math.min(100, (at.pin[0] - 130) / 5.4))) + "% " + Math.round(Math.max(0, Math.min(100, (at.pin[1] - 130) / 3.4))) + "%");
-  view.classList.toggle("inBakery", scene.at === "bakery");
-  if (townRooms[scene.at] && scene.at !== "bakery") { view.classList.add("inRoom"); view.style.setProperty("--room", roomPicture(scene.at)); }
+  view.dataset.pose = scene.pose || "";
   const m = Math.floor(s.t) + 360;
   badge.append(shopEl("strong", "", scene.title || scene.place), shopEl("small", "", scene.title ? townPlaces[scene.at].name : shortDateText() + " · " + String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0") + " น."));
   const hearts = shopEl("span", "talkHearts", scene.group ? "" : heartText(who));
@@ -224,12 +232,9 @@ function drawScene({ speaker, line, mood = 0, farmer = 3, buttons, choices, next
   const stage = shopEl("div", "talkStage"), people = shopEl("div", "talkPeople");
   const left = shopEl("div", "talkLeft" + (quiet === "left" || quiet === "both" ? " quiet" : "")), right = shopEl("div", "talkRight bust" + (quiet === "right" || quiet === "both" ? " quiet" : ""));
   right.style.backgroundPosition = farmer * 20 + "% 0";
-  if (who === "บัว") { left.classList.add("bust"); left.style.backgroundPosition = ({ 1: 1, 2: 2 }[mood] || 0) * 20 + "% 0"; }
-  else { left.classList.add("card"); left.append(npcFace(who, 300, mood)); }
+  talkBust(left, who, mood);
   if (scene.gain) left.append(shopEl("span", "talkPop " + (scene.gain > 0 ? "" : "sad"), scene.gain > 0 ? "♥" : "💧"));
   people.append(left, right);
-  const sd = talkFigure(who, scene.pose);
-  if (sd) people.append(sd);
   const box = shopEl("div", "talkBox"), name = shopEl("div", "talkName", speaker + " "), text = shopEl("p", "", line), row = shopEl("div", "talkButtons");
   name.append(shopEl("small", "", speaker === "คุณ" ? "เจ้าของฟาร์ม" : villagers[who].job));
   name.hidden = !speaker;
@@ -250,7 +255,6 @@ function drawScene({ speaker, line, mood = 0, farmer = 3, buttons, choices, next
   log.hidden = true;
   for (const [n, l] of scene.log) { const p = shopEl("p"); p.append(shopEl("strong", "", n), " " + l); log.append(p); }
   log.append(control("กลับไปคุย", () => { log.hidden = true; }));
-  talkSky(view);
   view.append(top, stage, log);
   panel.append(view);
   if (!panel.open) panel.showModal();

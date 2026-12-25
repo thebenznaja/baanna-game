@@ -404,19 +404,19 @@ visitBtn.className = "gold"; visitBtn.hidden = true;
 document.body.append(visitBtn);
 // Called by draw() in main.js with its list of things on the farm.
 function drawVisitor(list) {
-  const who = visitorNow(), near = visitNear() && !panel.open;
+  const who = talkCam?.guest || visitorNow(), near = visitNear() && !panel.open;
   if (visitBtn.hidden !== !near) { visitBtn.hidden = !near; visitBtn.textContent = "👋 คุยกับ" + who; }
   if (!who) { visitAt = null; return; }
-  const q = visitSpot();
+  const q = talkCam?.spot || visitSpot();
   if (!q) return;
-  const x = q[0] - camX, y = q[1] - camY, u = W / 2 + (x - y) * 24, v = H / 2 + (x + y) * 12, now = performance.now();
+  const x = q[0] - camX, y = q[1] - camY, u = W / 2 + (talkCam ? -46 : (x - y) * 24), v = H / 2 + (talkCam ? 1 : (x + y) * 12), now = performance.now();
   visitAt = [u, v];
   if (visitGoal && near && !queue.length && now >= walking) return void setTimeout(openVisit);
   list.push([u, v, () => {
     const was = folk[who], [fu, fv] = farmerUnit();
-    folk[who] = { place: "square", u: fu + (u - W / 2) / townScale, v: fv + (v - H / 2) / townScale, path: [], dir: 0, act: 0, until: 0 };
+    folk[who] = { ...(talkCam && scene.pose && { pose: scene.pose }), place: "square", u: fu + (u - W / 2) / townScale, v: fv + (v - H / 2) / townScale, path: [], dir: 0, act: 0, until: talkCam && scene.pose ? Infinity : 0 };
     try { folkSprite(who, now); } finally { if (was) folk[who] = was; else delete folk[who]; }
-    hapMark(now, villagers[who].h + 14);
+    if (!talkCam) hapMark(now, villagers[who].h + 14);
   }]);
 }
 const lifePointer = farmPointer;

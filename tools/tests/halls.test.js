@@ -30,11 +30,11 @@ module.exports = async (t) => {
     o.inside = hall === "bakery" && folkHere().includes("บัว") && [...document.querySelectorAll(".townBtn")].some((b) => b.textContent.includes("ออก"));
     goProp(townRooms.bakery.props[0]); o.sweet = await until(() => s.full > 62 && s.full <= 65); useProp(townRooms.bakery.props[0]); o.sweetOnce = s.full <= 65;
     goProp(townRooms.bakery.props[3]); o.help = await until(() => s.rel["บัว"] === 2);
-    meet("บัว"); o.talk = await until(() => panel.querySelector(".talkView.inBakery")); panel.close();
+    meet("บัว"); o.talk = await until(() => panel.querySelector(".talkView [data-who=บัว]")); panel.close();
     // Out through the door, on foot.
     travel(hallAt + 4, hallAt + hallD); o.out = await until(() => !hall && !!town); draw(); o.street = s.x < 1500 && s.x > 900;
     // Meeting someone who is indoors: walk to the door, go in, and talk there.
-    townPut(...townNear(townPlaces.square.x, townPlaces.square.y)); meet("น้ำฝน"); o.fetch = await until(() => hall === "clinic" && panel.querySelector(".talkView.inRoom")); o.picture = /url\("?data:image/.test(getComputedStyle(panel.querySelector(".talkView")).backgroundImage); panel.close();
+    townPut(...townNear(townPlaces.square.x, townPlaces.square.y)); meet("น้ำฝน"); o.fetch = await until(() => hall === "clinic" && panel.querySelector(".talkView [data-who=น้ำฝน]")); draw(); o.picture = stagePlans.get(scene).live && hall === "clinic"; panel.close();
     s.energy = 50; useProp(townRooms.clinic.props[4]); o.tea = s.energy === 60; useProp(townRooms.clinic.props[4]); o.teaOnce = s.energy === 60;
     visitPlace("library"); o.walkOver = await until(() => hall === "library"); goPlace("square"); o.toSquare = !hall && !!town;
     enterHall("coop"); const day = s.day; rainBoard(); o.rain = s.day === day && panel.querySelectorAll(".spotNote").length === 4; const say2 = [...panel.querySelectorAll("strong + small")].length > 0; const next = panel.querySelectorAll(".spotNote")[1].textContent.includes("ฝนตก"); s.day++; o.rainTrue = say2 && next === rain(); s.day = day; panel.close();

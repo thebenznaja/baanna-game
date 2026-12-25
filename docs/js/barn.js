@@ -189,7 +189,7 @@ function trough({x,w,p}){
 }
 function indoor(){
   const w=c.clientWidth,h=c.clientHeight,width=roomWidth(),top=h<520?42:78;
-  const bottom=Math.min(168,document.querySelector("#roomUI section").offsetHeight+18);
+  const bottom=talkCam?talkCam.bottom:Math.min(168,document.querySelector("#roomUI section").offsetHeight+18);
   const height=190+.39*width+.52*490+32;
   unit=Math.max(.1,Math.min((w-12)/(width+456),(h-top-bottom)/height));
   unit*=roomView.zoom;

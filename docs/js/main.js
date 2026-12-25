@@ -165,7 +165,7 @@ function loop(t) {
     }
     finishVisit();
     draw();
-  }
+  } else if (!help.open && !document.hidden && typeof talkView === "function" && scene && talkView()) draw(); // the scene behind a talk (talkstage.js)
   last = t;
 }
 requestAnimationFrame(loop);

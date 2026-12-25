@@ -174,14 +174,6 @@ function dayLine(who) {
   return out[Math.floor(talkRandom(who + s.day + "/" + part)() * out.length)];
 }
 
-// --- Weather and light behind an outdoor talk ---
-function talkSky(view) {
-  if (scene.title || room >= 0 || townRooms[scene.at]) return; // told scenes set their own hour
-  const m = Math.floor(s.t) + 360;
-  view.classList.add(m >= 1140 ? "night" : m >= 1050 ? "dusk" : "day");
-  if (rain()) { view.classList.add("rainy"); const r = shopEl("div", "talkRain"); r.setAttribute("aria-hidden", "true"); view.append(r); }
-}
-
 // --- People on the street say something as you walk by ---
 function drawStreetChat(ox, oy, now) {
   if (festivalNow() || panel.open || now % 7600 > 3600) return;

@@ -467,9 +467,8 @@ header button,#stats{pointer-events:auto}
 #bar .townBtn{display:grid;justify-items:center;align-content:center;gap:1px;min-width:92px;height:56px;padding:3px 8px;border:0;border-radius:11px;background:linear-gradient(#fff1c6,#edc27c);box-shadow:none;color:#5e3418;font:600 14px "Noto Sans Thai",Tahoma,sans-serif;white-space:nowrap}
 .townBtn span{font-size:20px;line-height:1.1}
 .npcFace{display:inline-block;flex:none;border-radius:50%;background-color:#ffe9b6;background-repeat:no-repeat;box-shadow:inset 0 0 0 2px #c98a3c}
-#panel:has(.talkView){width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#173d31;color:#fff7dc;font:600 16px "Noto Sans Thai",Tahoma,sans-serif}
-.talkView{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:100dvh;overflow:hidden;isolation:isolate;background:linear-gradient(#25150355,transparent 25%,transparent 55%,#3c2207cc),url(../assets/village-map.webp) var(--at)/max(270vw,350dvh) auto no-repeat}
-.talkView.inBakery{background:linear-gradient(#25150366,transparent 23%,transparent 60%,#3c2207cc),url(../assets/bakery.webp) center 40%/cover}
+#panel:has(.talkView){width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:none;color:#fff7dc;font:600 16px "Noto Sans Thai",Tahoma,sans-serif}
+.talkView{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:100dvh;overflow:hidden;isolation:isolate;background:linear-gradient(#25150340,transparent 18%,transparent 66%,#3c2207b0)}
 .talkTop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:max(14px,env(safe-area-inset-top)) max(2.5vw,env(safe-area-inset-right)) 0 max(2.5vw,env(safe-area-inset-left));z-index:3}
 .talkBadge,.talkName,#panel .talkView button{background:linear-gradient(#285a43,#0e382d);border:2px solid #673810;box-shadow:inset 0 0 0 2px #e8b764,0 3px 7px #26120065;border-radius:14px;color:#fff4d7}
 .talkBadge{padding:9px 18px}#panel .talkBadge strong{display:block;color:#fff4d7;font-size:18px}.talkBadge small{display:block;color:#ffdb8f;font-size:13px;font-weight:500}
@@ -479,8 +478,6 @@ header button,#stats{pointer-events:auto}
 .talkPeople{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .bust{position:absolute;bottom:calc(100% - 34px);width:min(36vw,54dvh,440px);aspect-ratio:1;background:url(../assets/npc_bua.webp) 0 0/600% 100% no-repeat;filter:drop-shadow(0 1px 8px #46210673)}
 .talkLeft{left:0}.talkRight{right:0}.talkPeople .quiet{filter:brightness(.84) saturate(.84) drop-shadow(0 1px 5px #47220588)}
-.talkLeft.card{position:absolute;bottom:calc(100% + 34px);left:3%}
-.talkLeft.card .npcFace{display:block;width:min(30vw,42dvh,330px)!important;height:auto!important;aspect-ratio:1;border-radius:26px;border:4px solid #673311;box-shadow:inset 0 0 0 3px #ffcd69,0 5px 16px #26120088}
 .talkPop{position:absolute;top:6%;right:4%;font:46px Arial;color:#ff6474;text-shadow:0 0 5px #fff;animation:talkPop .6s ease-out}
 .talkPop.sad{font-size:34px}@keyframes talkPop{from{transform:translateY(24px) scale(.3);opacity:0}60%{transform:translateY(-8px) scale(1.2)}to{transform:none}}
 .talkBox{position:relative;padding:28px 36px 17px;border-radius:28px;border:3px solid #673311;background:radial-gradient(ellipse at center,#fffbe5,#ffe8bc 75%,#f2bd73);box-shadow:inset 0 0 0 3px #ffe49d,inset 0 0 0 6px #a75c22,inset 0 0 0 8px #ffcd69,0 4px 0 #5b300d;color:#492811}
@@ -535,10 +532,8 @@ header button,#stats{pointer-events:auto}
 
 @media(max-width:850px),(max-height:500px){#bar .townBtn{flex:1;min-width:0;height:50px;font-size:12px;padding:2px}.townBtn span{font-size:17px}}
 @media(max-width:740px){
- .talkView{background-position:0 0,var(--at)}
  .talkTop{padding:10px 10px 0}.talkBadge{padding:7px 12px}#panel .talkBadge strong{font-size:16px}.talkHearts{font-size:15px}#panel .talkTools button{padding:4px 11px;font-size:13px}
  .bust{width:54vw;bottom:calc(100% - 26px)}.talkLeft.bust{left:-2vw}.talkRight{right:-2vw}
- .talkLeft.card{left:1%}.talkLeft.card .npcFace{width:46vw!important}
  .talkBox{padding:24px 16px 14px;border-radius:21px}.talkBox p{font-size:18px;text-align:left;min-height:3em;margin-bottom:9px}.talkName{font-size:16px;top:-21px;padding:5px 18px}
  #panel .asking .talkButtons{flex-direction:column}#panel .asking .talkButtons button{flex:none;width:100%;justify-content:flex-start;font-size:15px}
  #panel .talkButtons .hubBtn{flex:1 1 44%;padding:6px;font-size:14px}#panel .talkButtons .next{width:100%}
@@ -551,12 +546,11 @@ header button,#stats{pointer-events:auto}
 }
 @media(min-width:741px) and (max-height:620px){
  .talkTop{padding-top:7px}.talkBadge{padding:5px 13px}#panel .talkBadge strong{font-size:14px}.talkBadge small{display:none}.talkHearts{font-size:15px}#panel .talkTools button{min-height:44px;font-size:13px;padding:4px 12px}
- .bust{width:min(29vw,50dvh)}.talkLeft.card{bottom:calc(100% + 24px)}.talkLeft.card .npcFace{width:min(22vw,38dvh)!important}
+ .bust{width:min(29vw,50dvh)}
  .talkBox{padding:18px 24px 11px;border-radius:21px}.talkBox p{font-size:17px;margin-bottom:6px}.talkName{font-size:14px;top:-19px;padding:4px 16px}#panel .talkButtons button{min-height:44px;font-size:13.5px;padding:5px 10px}
  #panel .bookLayout,.mapLayout{margin-top:7px}.mapLayout{grid-template-columns:minmax(0,1fr) 280px}.bookList{max-height:calc(100dvh - 90px)}.bookHero .npcFace{width:100px!important;height:100px!important}.bookBody{min-height:0}
 }
 
-.talkView.inRoom{background:linear-gradient(#25150366,transparent 23%,transparent 60%,#3c2207cc),var(--room) center 40%/cover}
 .talkView.setting .talkBox p{font-style:italic;color:#6b4022}.talkView .talkName[hidden]{display:none}.talkLeft.quiet,.talkRight.quiet{transition:filter .2s}
 #panel .bookEvent button{display:block;margin-top:7px;min-height:44px;padding:5px 14px;font-size:14px}
 /* Village activities */
@@ -598,17 +592,12 @@ header button,#stats{pointer-events:auto}
 #panel .bookBody .breakUp{margin-top:6px;min-height:44px;font-size:14px;color:#6d4421}
 
 /* Weather and light behind an outdoor talk (seasontalks.js) */
-.talkView::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}.talkView.dusk::before{background:#d9692f38}.talkView.night::before{background:#0a1b4b99}.talkView.rainy::before{background:#28468055}.talkView.rainy.night::before{background:#0a1b4bb0}
-.talkRain{position:absolute;inset:-160px 0 0;z-index:-1;pointer-events:none;opacity:.8;background:repeating-linear-gradient(100deg,transparent 0 23px,#e2f5ffb0 23px 24.5px,transparent 24.5px 41px);-webkit-mask:repeating-linear-gradient(180deg,#000 0 26px,transparent 26px 80px);mask:repeating-linear-gradient(180deg,#000 0 26px,transparent 26px 80px);animation:talkRain .45s linear infinite}
-@keyframes talkRain{to{transform:translateY(80px)}}@media(prefers-reduced-motion:reduce){.talkRain{animation:none}}
 @media(max-width:600px){.talkTop{gap:6px}.talkBadge{position:relative;min-width:0;flex:0 1 auto}#panel .talkBadge em{position:absolute;right:8px;top:6px}}
 
 /* astra's small figure in a talk and at the wedding (seven.js) */
-.talkSd,.wedJoy{aspect-ratio:256/224;background-repeat:no-repeat;filter:drop-shadow(0 3px 5px #2612008c)}
-.talkSd{position:absolute;left:50%;bottom:calc(100% - 4px);width:min(22vw,34dvh,270px);transform:translateX(-50%);animation:talkSd .35s ease-out}.wedJoy{width:130px;margin-left:-12px}
-@keyframes talkSd{from{transform:translate(-50%,22px) scale(.7);opacity:0}}@media(prefers-reduced-motion:reduce){.talkSd{animation:none}}
+.wedJoy{aspect-ratio:256/224;background-repeat:no-repeat;filter:drop-shadow(0 3px 5px #2612008c)}
 .talkPeople .bust{width:min(38vw,64dvh,600px)}
-@media(max-width:740px){.wedPair{flex-wrap:wrap}.wedJoy{margin:-6px 0 0}.talkPeople .bust{width:54vw}.talkSd{width:min(40vw,24dvh);bottom:calc(100% + 40vw)}}
+@media(max-width:740px){.wedPair{flex-wrap:wrap}.wedJoy{margin:-6px 0 0}.talkPeople .bust{width:54vw}}
 @media(min-width:741px) and (max-height:620px){.talkPeople .bust{width:min(30vw,58dvh)}}
 
 /* Cycling to the village (ridescene.js): the road is on the game canvas, the dialog only holds the buttons */
@@ -767,3 +756,9 @@ emo-pic{display:inline-block;width:1.35em;overflow:hidden;color:transparent;text
 @media(prefers-reduced-motion:reduce){.meteor::after{animation:none}}
 
 .stationView .tradeRow{grid-template-columns:42px minmax(0,1fr) auto}.stationView .tradeRow>span{font-size:0;display:grid;place-items:center}.stationView .tradeRows{margin:8px 0}#panel .stationView .tradeRow button{grid-column:auto;min-height:44px;max-width:130px}
+/* The talk stands in the running game: only the canvas shows behind it. */
+body #panel:has(.talkView)::backdrop{background:none}
+body:has(#panel[open] .talkView)>:not(canvas):not(dialog):not(script){visibility:hidden}
+.talkPeople .bust.elder{width:min(40vw,60dvh,500px);left:-1%}
+@media(max-width:740px){.talkPeople .bust.elder{width:60vw;left:-7vw}}
+@media(min-width:741px) and (max-height:620px){.talkPeople .bust.elder{width:min(32vw,55dvh)}}

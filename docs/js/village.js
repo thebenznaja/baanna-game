@@ -398,16 +398,18 @@ let townLast = 0;
 function drawTown() {
   const now = performance.now(), remain = Math.min(1, Math.max(0, (walking - now) / duration));
   camX = s.x + (fromX - s.x) * remain; camY = s.y + (fromY - s.y) * remain;
-  moveFolk(Math.min(0.2, (now - townLast) / 1000)); townLast = now;
+  if (!talkCam) { moveFolk(Math.min(0.2, (now - townLast) / 1000)); townLast = now; }
   if (talkGoal && !panel.open && !help.open) {
     if (!folk[talkGoal]) talkGoal = null;
     else if (folkGap(talkGoal) <= 32) meet(talkGoal);
     else if (!queue.length && now >= walking) { const who = talkGoal; talkGoal = null; if (folkGap(who) <= 60) { faceFolk(who); openTalk(who); } }
   }
   if (now >= walking && !panel.open && takeExit()) return town && drawTown();
-  const [fu, fv] = farmerUnit().map((n) => n * townScale), zone = zoneHere(), z = townZones[zone], left = zoneIds.indexOf(zone) * zoneWide;
+  let [fu, fv] = farmerUnit().map((n) => n * townScale);
+  if (talkCam) fu = talkGap(fu, folk[scene.who]?.u * townScale);
+  const zone = zoneHere(), z = townZones[zone], left = zoneIds.indexOf(zone) * zoneWide;
   const hold = (at, size, all) => (size >= all ? (all - size) / 2 : Math.max(0, Math.min(all - size, at - size / 2)));
-  townCam = [left + hold(fu - left, W, z.w), hold(fv - 20, H, z.h)];
+  townCam = talkCam ? talkFrame(fu, fv) : [left + hold(fu - left, W, z.w), hold(fv - 20, H, z.h)];
   const [ox, oy] = townCam;
   place(0, 0);
   box(0, 0, W, H, "#1f3b22");
@@ -420,13 +422,14 @@ function drawTown() {
   for (const [v, u, fn] of list) { if (u < ox - 190 || u > ox + W + 190 || v < oy - 60 || v > oy + H + 210) continue; place(u - ox, v - oy); fn(); }
   place(0, 0);
   drawZoneRim(z, left - ox, -oy);
-  if (rain()) {
+  if (rain() && !talkCam?.dry) {
     box(0, 0, W, H, "#28468044");
     for (let i = 0; i < 125; i++) { const y = (i * 37 + last / 5) % H; box(Math.floor((i * 317 + W - y / 5) % W), Math.floor(y), 1, 5, "#c4ebff99"); }
   }
   box(0, 0, W, H, skyColor());
   drawZoneLamps(z, left - ox, -oy);
   drawFestivalLights(ox, oy, now);
+  if (talkCam) return;
   // Signs, names and marks stay readable at night.
   for (const [key, p] of Object.entries(townPlaces)) if (p.zone === zone && townRooms[key]) townText(p.name, p.x * townScale - ox, p.y * townScale - oy + 16, 11, "#fff3cf", "#4a2a14e0");
   drawZoneExits(z, left - ox, -oy, now);

@@ -155,10 +155,3 @@ spotOffer = function () {
   if ((!o || o.key.startsWith("water")) && !spotBlock(zone)) return { key: zone, text: spotJobs[zone].icon + " " + spotJobs[zone].label, done: false, run: () => doSpot(zone) };
   return o;
 };
-// A talk in the far scenes has the scene itself behind it, not the painted map.
-const kinScene = drawScene;
-drawScene = function (q) {
-  const r = kinScene(q), view = panel.querySelector(".talkView"), zone = townPlaces[scene?.at]?.zone;
-  if (view && !townRooms[scene.at] && ["tea", "star", "mangrove"].includes(zone)) { view.classList.add("inRoom"); view.style.setProperty("--room", (scene.title && (s.t >= 720 || zone === "star") ? "linear-gradient(#0b1440b8,#0b144078)," : "") + "url(../assets/back_" + zone + ".webp)"); }
-  return r;
-};

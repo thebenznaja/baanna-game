@@ -35,10 +35,6 @@ module.exports = async (t) => {
     o.news = seen.has(newsLines.eggShortage["บัว"]) && others.has(seasonTalks["ลิน"].news[0]);
     s.day += 100; o.newsOver = newsLine("บัว") === ""; s.events = [];
     Object.assign(s.love, { who: "บัว", stage: 3 }); let sweet = 0; for (let i = 0; i < 40; i++) { s.day++; if (loveStories["บัว"].home.includes(dayLine("บัว"))) sweet++; } o.partner = sweet > 12 && sweet < 40; Object.assign(s.love, { who: "", stage: 0 });
-    // The picture behind the talk.
-    const view = () => panel.querySelector(".talkView"); s.rel = {}; town = true; room = -1; folk["ป้าแดง"] ??= { place: "market" }; folk["ป้าแดง"].place = "market";
-    dayIn(1, true, s.day); s.t = 800; openTalk("ป้าแดง"); o.sky = view().classList.contains("night") && !!view().querySelector(".talkRain"); endTalk();
-    dayIn(1, false, s.day); s.t = 200; openTalk("ป้าแดง"); o.dry = view().classList.contains("day") && !view().querySelector(".talkRain"); endTalk(); town = false;
     return o;
   });
   for (const [k, ok] of Object.entries(r)) t.check(k, ok, r);

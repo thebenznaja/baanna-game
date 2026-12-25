@@ -136,16 +136,7 @@ function sevenAtHome(who, now) {
   if (!sevenRest(who, now, ["บัว", "พิมพ์ชนก", "มะลิ"].includes(who))) standIn(who, now, 0);
 }
 
-// --- In a talk: a small figure between the two portraits shows how she feels ---
-function talkFigure(who, name) {
-  if (!name || !isSeven(who) || (who === "บัว" && scene?.at === "bakery" && name !== "accept")) return null; // the bakery picture already shows them both
-  const [sheet, col] = sevenPoses[name], el = shopEl("div", "talkSd " + name);
-  el.style.backgroundImage = "url(assets/npc7_" + sheet + ".webp)";
-  el.style.backgroundSize = (sheet === "love" ? 6 : 4) * 100 + "% 700%";
-  el.style.backgroundPosition = (col / (sheet === "love" ? 5 : 3)) * 100 + "% " + (villagers[who].wrow / 6) * 100 + "%";
-  el.setAttribute("aria-hidden", "true");
-  return el;
-}
+// --- In a talk: her pose on the stage behind (talkstage.js) shows how she feels ---
 // The mood that goes with an answer (2 right, 1 fine, -1 wrong) or a present.
 function answerPose(who, effect) {
   const close = npcHearts(who) >= 6;

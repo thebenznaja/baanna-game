@@ -60,10 +60,10 @@ def ing(c, h, s, v, y, face):       # Ann's younger sister: teal dress, a yellow
 
 
 rows = [(2, seng), (7, kan), (5, ing)]
-for sheet, cw, ch in (("faces", 260, 260), ("stand", 160, 160), ("act", 160, 160)):
-    im = Image.open(A + "npc_" + sheet + ".webp").convert("RGBA"); parts = []
+for sheet, cw, ch in (("faces", 260, 260), ("talk", 400, 400), ("stand", 160, 160), ("act", 160, 160)):
+    im = Image.open(A + ("talk_men" if sheet == "talk" else "npc_" + sheet) + ".webp").convert("RGBA"); parts = []
     for row, dye in rows:
         a = np.asarray(im.crop((0, row * ch, im.width, (row + 1) * ch))).astype(np.float32) / 255
         h, s, v = hsv(a[..., :3]); y = np.broadcast_to((np.arange(ch) / ch)[:, None], h.shape)
-        out = a.copy(); out[..., :3] = np.clip(dye(a[..., :3], h, s, v, y, sheet == "faces"), 0, 1); parts.append(out)
-    Image.fromarray((np.concatenate(parts) * 255).round().astype(np.uint8), "RGBA").save(A + "kin_" + sheet + ".webp", quality=90, method=6)
+        out = a.copy(); out[..., :3] = np.clip(dye(a[..., :3], h, s, v, y, sheet in ("faces", "talk")), 0, 1); parts.append(out)
+    Image.fromarray((np.concatenate(parts) * 255).round().astype(np.uint8), "RGBA").save(A + ("talk_kin" if sheet == "talk" else "kin_" + sheet) + ".webp", quality=90, method=6)

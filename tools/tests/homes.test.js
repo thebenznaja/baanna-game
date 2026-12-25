@@ -39,7 +39,7 @@ module.exports = async (t) => {
     const prop = (icon) => townRooms[hall].props.find((q) => q.icon === icon);
     s.full = 40; useProp(prop("🍚")); o.away = !panel.open && s.full === 40;
     s.t = 900; draw(); o.home = !!folk["ยายมา"]?.seat; useProp(prop("🍚")); o.shy = !panel.open; s.rel["ยายมา"] = 35;
-    useProp(prop("🍚")); o.dinner = !!panel.querySelector(".talkView.inRoom"); await play(); o.ate = Math.abs(s.full - 80) < 2 && /* hunger ticks meanwhile */ s.rel["ยายมา"] === 38 && s.homes.ate === s.day && s.t >= 930; useProp(prop("🍚")); o.ateOnce = !panel.open;
+    useProp(prop("🍚")); o.dinner = !!panel.querySelector(".talkView") && scene.at === hall; await play(); o.ate = Math.abs(s.full - 80) < 2 && /* hunger ticks meanwhile */ s.rel["ยายมา"] === 38 && s.homes.ate === s.day && s.t >= 930; useProp(prop("🍚")); o.ateOnce = !panel.open;
     useProp(prop("📔")); o.private = !panel.open; s.rel["ยายมา"] = 60; useProp(prop("📔")); o.book = panel.textContent.includes("สิบใบ") && s.rel["ยายมา"] === 65 && known("ยายมา").likes[villagers["ยายมา"].love[0]] === "love"; panel.close(); useProp(prop("📔")); o.bookOnce = s.rel["ยายมา"] === 65; panel.close();
     s.energy = 40; useProp(prop("🍵")); o.tea = s.energy === 48; useProp(prop("🍵")); o.teaOnce = s.energy === 48;
     // One rest a day among all homes; news stays free.
