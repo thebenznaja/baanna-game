@@ -1,4 +1,4 @@
-const build="smooth-076-01", files=[
+const build="earth-077-01", files=[
  "js/villagers.js", "js/kinfolk.js",
  "js/townzones.js", "js/townscene.js", "js/village.js",
  "js/talk.js",

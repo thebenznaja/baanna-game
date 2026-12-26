@@ -19,6 +19,16 @@ def field(w, h, cell, rng, octaves=3):
     return np.clip(out / total, -1, 1)
 
 
+photos = {n: np.asarray(Image.open(os.path.join(docs, "../art/photos", n + ".png"))).astype(np.float32) / 127.5 - 1 for n in ("road", "slab", "soil", "sand")}
+
+
+def real(name, xx, yy, tiles):
+    """Detail of a real surface (photos.py), -1 to 1, lying flat on the ground; it repeats every so many game tiles."""
+    a = photos[name]; n = len(a); u, v = (xx / 24 + yy / 12) / 2 / tiles * n, (yy / 12 - xx / 24) / 2 / tiles * n
+    i, j = np.floor(u).astype(int), np.floor(v).astype(int); f, g = u - i, v - j; at = lambda p, q: a[q % n, p % n]
+    return (at(i, j) * (1 - f) + at(i + 1, j) * f) * (1 - g) + (at(i, j + 1) * (1 - f) + at(i + 1, j + 1) * f) * g
+
+
 def soft(mask, blur, noise, wobble):
     """Organic outline: 0 to 1 depth inside the shape, .5 at its edge."""
     m = np.asarray(mask.filter(ImageFilter.GaussianBlur(blur * K))).astype(np.float32) / 255
@@ -54,23 +64,25 @@ def paint(zid, z):
     # Sand, then dirt roads, then paving.
     if z.get("sand"):
         im, d = blank(); [oval(d, *q) for q in z["sand"]]; q = soft(im, 14, n1 * .6 + n2 * .4, .22)
-        lay(q, mixc("#f6dfa0", "#e6c27c", .45 + n2 * .35 + n3 * .3) - (np.clip(1 - np.abs(q - .52) * 9, 0, 1) * 34)[..., None])
+        lay(q, mixc("#f6dfa0", "#e6c27c", .45 + n2 * .35 + n3 * .3) * (1 + .09 * real("sand", xx, yy, 6))[..., None] - (np.clip(1 - np.abs(q - .52) * 9, 0, 1) * 34)[..., None])
     im, d = blank(); [line(d, r[1:], r[0]) for r in z.get("roads", [])]; [oval(d, *q) for q in z.get("plaza", [])]
     road = soft(im, 7, n1 * .35 + n2 * .65, .20); worn = field(W, H, 34 * K, rng)
-    dirt = mixc("#ecc98b", "#cf9f5e", .42 + n2 * .28 + n3 * .30 + worn * .25)
-    lay(road, dirt - (np.clip(1 - np.abs(road - .50) * 8, 0, 1) * 46)[..., None], .43, .53)
+    dirt = mixc("#f2cb88", "#d8a059", .42 + n2 * .28 + n3 * .30 + worn * .25)
+    # Trodden smooth in the middle, stones and cracks towards the edges.
+    trod = 1 - .35 * np.clip((road - .62) * 3, 0, 1); dirt = dirt * (1 + .34 * trod * real("road", xx + n1 * 5, yy, 9))[..., None]
+    lay(road, dirt - (np.clip(1 - np.abs(road - .50) * 8, 0, 1) * 46 + np.clip(1 - (road - .5) * 3.2, 0, 1) * 20)[..., None], .43, .53)
     paved = np.zeros((H, W), np.float32)
     if z.get("stone"):
         im, d = blank(); [oval(d, *q) for q in z["stone"]]; paved = soft(im, 6, n2, .12)
         u, v = (xx / 24 + yy / 12) / 2, (yy / 12 - xx / 24) / 2; u += .04 * n2; row = np.floor(v); u2 = u + .5 * (row % 2)
         fu, fv = u2 % 1, v % 1; edge = np.minimum(np.minimum(fu, 1 - fu), np.minimum(fv, 1 - fv))
         idv = np.sin(np.floor(u2) * 12.99 + row * 78.23) * 43758.5; idv = idv - np.floor(idv)
-        slab = mixc("#e6d6b8", "#c4ae8b", .15 + idv * .6 + n3 * .3); slab -= (np.clip(1 - edge / .06, 0, 1) * 58)[..., None]; slab += (np.clip(1 - np.abs(edge - .10) / .04, 0, 1) * 12)[..., None]
+        slab = mixc("#e6d6b8", "#c4ae8b", .15 + idv * .6 + n3 * .3); slab -= (np.clip(1 - edge / .06, 0, 1) * 58)[..., None]; slab += (np.clip(1 - np.abs(edge - .10) / .04, 0, 1) * 12)[..., None]; slab = slab * (1 + .10 * real("sand", xx, yy, 3.4))[..., None]
         lay(paved, slab - (np.clip(1 - np.abs(paved - .5) * 7, 0, 1) * 40)[..., None], .46, .52)
     # Rice plots.
     for x, y, a, b in z.get("fields", []):
         p, q = ((xx - x) / 24 + (yy - y) / 12) / 2, ((yy - y) / 12 - (xx - x) / 24) / 2
-        inside = np.minimum(a / 2 - np.abs(p), b / 2 - np.abs(q)); lay(inside + n2 * .05 + .5, mixc("#a7793f", "#7f5628", .4 + n2 * .4), .42, .56)
+        inside = np.minimum(a / 2 - np.abs(p), b / 2 - np.abs(q)); lay(inside + n2 * .05 + .5, mixc("#a7793f", "#7f5628", .4 + n2 * .4) * (1 + .28 * real("soil", xx, yy, 4))[..., None], .42, .56)
         rows = np.abs(((q * 2.6 + n2 * .06) % 1) - .5) * 2; tick = np.sin(p * 46 + np.floor(q * 2.6) * 2 + n3) * .5 + .5
         crop = mixc("#5f8f4c", "#4f86a0", rows * .9); crop = np.where((rows < .5)[..., None], mixc("#9fd04a", "#5c982f", tick * .7 + rows), crop)
         lay(inside + n2 * .03 + .22, crop, .47, .53)
@@ -108,10 +120,10 @@ def paint(zid, z):
     def blades(x, y, h, n=5):
         for i in range(n):
             t = (i - (n - 1) / 2) / n; c = rnd.choice(["#7fb53a", "#5f9a34", "#98c84a", "#4b8429"]); tip = (x + t * h * 1.5 + rnd.uniform(-1, 1), y - h * rnd.uniform(.7, 1.1)); d.polygon(P(x + t * 5 - 1.1, y, *tip, x + t * 5 + 1.1, y), fill=c)
-    for _ in range(int(z["w"] * z["h"] / 170)):
+    for _ in range(int(z["w"] * z["h"] / 90)):
         x, y = rnd.uniform(0, z["w"]), rnd.uniform(4, z["h"]); e = at(road, x, y); g = max(e, at(paved, x, y)); w = at(depth, x, y)
-        if (.30 < g < .52 and w < .3) or (not sea and .12 < w < .40 and g < .5): blades(x, y, rnd.uniform(5, 10))
-        elif al[min(H - 1, int(y * K)), min(W - 1, int(x * K))] < .1 and rnd.random() < .10:
+        if (.30 < g < .60 and w < .3) or (not sea and .12 < w < .40 and g < .5): blades(x, y, rnd.uniform(5, 10))
+        elif al[min(H - 1, int(y * K)), min(W - 1, int(x * K))] < .1 and rnd.random() < .053:
             blades(x, y, rnd.uniform(5, 9), 4)
             if rnd.random() < .45:
                 c = rnd.choice(["#fff6ea", "#ffd95e", "#f59ac0", "#fff6ea"])

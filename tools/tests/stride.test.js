@@ -42,6 +42,6 @@ module.exports = async (t) => {
   t.check("on the farm a short push only faces, a long one goes around", r.farmSpot && r.face && r.round && r.passed, r);
   // The real key, held: across the square past everything in the way.
   await page.evaluate(() => { if (hall) leaveHall(); panel.close(); townPut(...townFree(...zoneUnit("square", 200, 520))); keys = {}; });
-  const from = await page.evaluate(() => townUnit(s.x, s.y)[0]); await page.keyboard.down("ArrowRight"); await page.waitForTimeout(2500); await page.keyboard.up("ArrowRight");
+  const from = await page.evaluate(() => townUnit(s.x, s.y)[0]); await page.keyboard.down("ArrowRight"); await page.waitForFunction((x) => townUnit(s.x, s.y)[0] - x > 300, from, { timeout: 8000 }).catch(() => {}); await page.keyboard.up("ArrowRight"); // by distance: a busy machine draws fewer frames
   const to = await page.evaluate(() => [townUnit(s.x, s.y)[0], zoneSpot(...farmerUnit()).join(), panel.open]); t.check("the real arrow key carries the farmer along", to[0] - from > 300, [from, ...to]);
 };
