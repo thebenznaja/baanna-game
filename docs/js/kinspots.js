@@ -2,8 +2,9 @@
 // s.kin = { tea: pouches for a good night (0-6), stars: [signs found], trees: [day each mangrove was planted] }
 s.kin ??= {};
 s.kin.tea ??= 0; s.kin.stars ??= []; s.kin.trees ??= [];
-const teaMost = 6, teaRest = 10;
-const kinEnergy = () => (s.kin.stars.length >= skySigns.length ? 5 : 0) + (s.kin.trees.length >= treeSpots.length ? 5 : 0);
+const teaMost = 9, taleDone = (id) => typeof storyDone === "function" && storyDone(id); // farstories.js
+const teaRoom = () => (taleDone("oldtea") ? teaMost : 6), teaRest = () => (taleDone("oldtea") ? 14 : 10);
+const kinEnergy = () => (s.kin.stars.length >= skySigns.length ? 5 : 0) + (s.kin.trees.length >= treeSpots.length ? 5 : 0) + (taleDone("eighth") ? 5 : 0);
 
 Object.assign(spotJobs, {
   tea: { icon: "🍃", label: "เก็บยอดชา", about: "ใช้ 30 นาทีและพลังงาน 5 ได้ห่อชา คืนที่ชงดื่มก่อนนอน เช้ามาพลังงาน +" + teaRest, minutes: 30, energy: 5, run: () => pickTea() },
@@ -23,7 +24,7 @@ spotBlock = function (place) {
 function pickTea() {
   tradeGame("vet", "เก็บยอดชา", "เด็ดใบคู่กับตูมหนึ่ง กดให้ตรงแถบเขียว", (stars) => {
     spotSpend("tea");
-    const n = Math.min(teaMost - s.kin.tea, stars >= 3 ? 2 : 1), near = placeOf("แปะเส็ง") === "tea";
+    const n = Math.max(0, Math.min(teaRoom() - s.kin.tea, (stars >= 3 ? 2 : 1) + (taleDone("toprow") ? 1 : 0))), near = placeOf("แปะเส็ง") === "tea";
     s.kin.tea += n; if (near) addRel("แปะเส็ง", stars); save();
     return [["ได้ใบแก่ปนมาเยอะ แต่ก็หอม", "ยอดอ่อนเต็มครึ่งตะกร้า", near ? "แปะเส็งพยักหน้าช้า ๆ “มือเบาดี”" : "ยอดอ่อนล้วน ๆ ทั้งตะกร้า"][stars - 1] || "ได้มานิดหน่อย", n ? "ได้ห่อชา " + n + " ห่อ (มี " + s.kin.tea + "/" + teaMost + ")" : "ห่อชาเต็มแล้ว ชงดื่มก่อนนะ", "คืนนี้ก่อนนอนจะชงดื่มให้เอง ตื่นมาพลังงาน +" + teaRest];
   });
@@ -33,7 +34,7 @@ const kinMorning = morningMarket;
 morningMarket = function () {
   const r = kinMorning();
   s.kin.wake = 0;
-  if (s.kin.tea > 0 && s.energy < maxEnergy()) { s.kin.tea--; const was = s.energy; s.energy = Math.min(maxEnergy(), was + teaRest); s.kin.wake = s.energy - was; }
+  if (s.kin.tea > 0 && s.energy < maxEnergy()) { s.kin.tea--; const was = s.energy; s.energy = Math.min(maxEnergy(), was + teaRest()); s.kin.wake = s.energy - was; }
   return r;
 };
 
@@ -105,8 +106,8 @@ function watchStars() {
   body.append(card, field, word, quietButton("พอแค่นี้ก่อน", () => panel.close()));
 }
 function starsDone(q, body) {
-  const fresh = !s.kin.stars.includes(sky.i), near = placeOf("ก้าน") === "star", rest = Math.max(4, 12 - sky.miss * 2);
-  spotSpend("star");
+  const fresh = !s.kin.stars.includes(sky.i), near = placeOf("ก้าน") === "star", rest = Math.max(4, 12 - sky.miss * 2) + (taleDone("comet") ? 6 : 0);
+  spotSpend("star"); s.kin.sky = s.day;
   if (fresh) { s.kin.stars.push(sky.i); if (near) addRel("ก้าน", 3); }
   s.energy = Math.min(maxEnergy(), s.energy + rest); save();
   [659, 784, 1047].forEach((f, k) => tone(f, 0.4, "sine", k * 0.18));

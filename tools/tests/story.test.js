@@ -4,7 +4,7 @@ module.exports = async (t) => {
   const r = await p.evaluate(async () => {
     const o = { bad: [], cost: {}, days: {} }, wait = (ms) => new Promise((f) => setTimeout(f, ms));
     // The words and places.
-    const chains = [...mainStory.map((c) => [c.id, c]), ...Object.entries(ownStories)], lead = (k) => sagaOf(k).lead;
+    const chains = [...mainStory.map((c) => [c.id, c]), ...Object.entries(ownStories), ...Object.keys(farStories).map((k) => [k, sagaOf(k)])], lead = (k) => sagaOf(k).lead;
     const reach = (z, x, y, far) => { const n = townNear(...zoneUnit(z, x, y)), q = n && zoneSpot(...townUnit(...n)); return q && q[0] === z && Math.hypot(q[1] - x, (q[2] - y) * 1.6) < far; };
     const asks = (a) => a.length === 3 && a.map((x) => x[1]).sort().join() === "0,1,2" && a.every((x) => x[0] && x[2]);
     if (Object.keys(ownStories).sort().join() !== villagerNames.slice().sort().join()) o.bad.push("people");
@@ -21,7 +21,8 @@ module.exports = async (t) => {
         if (x.k === "work" && x.zone && !reach(x.zone, ...x.at, 140)) o.bad.push(k + " work place");
         if ((x.k === "store" || x.k === "work") && !x.zone && !reach(c.zone, ...c.site, 160)) o.bad.push(k + " site");
       }
-      if (ownStories[k] && (!questions || !c.keep[2] || (itemBase(c.gift[0]) || 30) * c.gift[1] < 80 || itemBase(c.gift[0]) * c.gift[1] > 460 && c.gift[0] !== "p1")) o.bad.push(k + " question or gift " + questions + " " + itemBase(c.gift[0]) * c.gift[1]);
+      if (farStories[k] && !(villagers[c.lead] && sagaOf(c.after) && c.perk && c.hearts <= 10 && c.steps.filter((x) => x.k === "choose").length === 1)) o.bad.push(k + " far");
+      if ((ownStories[k] || farStories[k]) && (!questions || !c.keep[2] || (itemBase(c.gift[0]) || 30) * c.gift[1] < 80 || itemBase(c.gift[0]) * c.gift[1] > 460 && c.gift[0] !== "p1")) o.bad.push(k + " question or gift " + questions + " " + itemBase(c.gift[0]) * c.gift[1]);
       o.cost[k] = Math.round(c.steps.flatMap((x) => x.items || []).reduce((n, [id, m]) => n + (id === "veg" ? 40 : itemBase(id)) * m, 0));
     }
     for (const book of [undefined, 2, 3]) {
@@ -51,7 +52,7 @@ module.exports = async (t) => {
         else if (st.k === "give") { known(st.who).back = s.day; s.inv.bag = []; for (const [id, n] of st.items) addItem("bag", id === "veg" ? "c0" : id, n, "C"); talk(st.who); btn("ให้ของ:").click(); flow(st.ask && best(st.ask)); if (st.items.some(([id]) => haveItem(id))) return "items left"; }
         else if (st.k === "find") { await stand(st.zone, st.at); const f = spotOffer(); if (!f?.text.includes(st.thing)) return "find " + st.thing + " " + [f?.text, town, zoneHere(), !!hall, !!hapRun, s.t, JSON.stringify(playerIn(st.zone))]; f.run(); talk(c.lead); btn("คืน" + st.thing).click(); flow(); }
         else if (st.k === "join") { const w = Object.keys(st.who).find((x) => !st.d.joined?.includes(x)); talk(w); btn("🤝").click(); flow(best(st.who[w][1])); }
-        else if (st.k === "store") { await stand(c.zone, c.site); for (const [id, n] of st.items) { addItem("bag", id === "veg" ? "c0" : id, n, "C"); const f = spotOffer(); if (!f.text.includes("ใส่ของ")) return "store " + f.text; f.run(); [...panel.querySelectorAll(".swapRow button")].find((x) => !x.disabled)?.click(); if (panel.open) panel.close(); } }
+        else if (st.k === "store") { { const w = workAt(key, st); await stand(w.zone, w.at); } for (const [id, n] of st.items) { addItem("bag", id === "veg" ? "c0" : id, n, "C"); const f = spotOffer(); if (!f.text.includes("ใส่ของ")) return "store " + f.text; f.run(); [...panel.querySelectorAll(".swapRow button")].find((x) => !x.disabled)?.click(); if (panel.open) panel.close(); } }
         else { const w = workAt(key, st); await stand(w.zone, w.at); const f = spotOffer(); if (!f.text.includes("ลงแรง 0") && !f.text.includes("ลงแรง ")) return "work " + f.text; f.run(); tradeEnd(3); panel.querySelector(".primary").click(); if (!storyDone(key) && scene) flow(); if (!storyDone(key)) { if (stepNow(key).k === "work" && !spotOffer()) return "no offer " + JSON.stringify([s.story.on[key], !!town, !!hall, !!scene, panel.open, s.t, zoneSpot(...farmerUnit()), panel.textContent.slice(0,80)]); if (stepNow(key).k === "work" && !spotOffer().done && stepNow(key).d.last === s.day) return "twice a day"; nextDay(); } }
         if (panel.open) { if (scene) flow(); if (panel.open) panel.close(); }
         if (!storyDone(key) && JSON.stringify(s.story.on[key]) === was) return "stuck at " + was + " " + st.k;
@@ -82,21 +83,28 @@ module.exports = async (t) => {
     o.open = Object.entries(townPlaces).filter(([k, q]) => k !== "farm" && !reach(q.zone, ...townZones[q.zone].places[k].at, 60)).map((q) => q[0]).join() || true;
     for (const w of villagerNames) { s.rel[w] = 65; known(w).ev = [0, 1, 2]; }
     for (const w of villagerNames) { s.inv.bag = []; s.rel[w] = 95; nextDay(); const why = await play(w); if (why) o.play[w] = why; }
+    // What came after, with what each one gives.
+    o.far = {}; o.farWait = [storyWait("oldtea").includes("วันที่"), storyWait("toprow").includes("ให้จบก่อน")].join(); s.day += 3;
+    for (const k of Object.keys(farStories)) { s.inv.bag = []; for (const w of villagerNames) s.rel[w] = 95; while (!canStart(k) && s.day < 700) nextDay(); const why = await play(k); if (why) o.play[k] = why; }
+    const all = s.story.done, two = (id, f) => { s.story.done = { ...all }; delete s.story.done[id]; const a = f(); s.story.done = all; return a + ">" + f(); };
+    o.far.room = two("oldtea", () => teaRoom() + "/" + teaRest()); o.far.power = two("eighth", maxEnergy); s.kin.sky = s.day; s.full = 90; o.far.rest = two("dusk", () => { const t = s.t; s.t = 1020; const a = restFactor(1020, false); s.t = 0; s.day++; const b = restFactor(1020, false); s.day--; s.t = t; return a === b ? Math.round(a * 100) : "differs"; });
+    s.day = all.withdraw + 14; const fish = () => countItem("store", "fish") + countItem("bag", "fish"), f0 = fish(); fishGift(); o.far.fish = fish() - f0; s.day++; if (fishGift()) o.far.fish += "daily";
     o.left = activeStories().length; o.all = villagerNames.every(storyDone);
     // Leaving the closing scene halfway does not lose it.
     delete s.story.done["เหมย"]; s.story.on["เหมย"] = { i: 1, d: {} }; talk("ผู้ใหญ่บ้าน"); btn("💬").click(); for (let i = 0; i < 12 && !s.story.on["เหมย"].end; i++) buttons()[0].click(); endTalk(); if (panel.open) panel.close(); await wait(50);
     o.halfway = s.story.on["เหมย"]?.end === 1; talk("เหมย"); btn("💬").click(); flow(); o.resumed = storyDone("เหมย"); if (panel.open) panel.close();
     // Pages.
-    delete s.story.done.bell; s.story.on.bell = { i: 2, d: { got: { m1: 5 } } }; storyBook(0); o.page = panel.querySelectorAll(".sagaCard").length === 5 && panel.querySelectorAll(".sagaCard.done").length === 4 && panel.querySelector(".sagaCard.on .todo").textContent.includes("5/20"); storyBook(1); o.shelf = panel.querySelectorAll(".sagaCard").length === 18; panel.close(); villageMap(); o.map = !!panel.querySelector(".sagaQuest"); panel.close();
+    delete s.story.done.bell; s.story.on.bell = { i: 2, d: { got: { m1: 5 } } }; storyBook(0); o.page = panel.querySelectorAll(".sagaCard").length === 5 && panel.querySelectorAll(".sagaCard.done").length === 4 && panel.querySelector(".sagaCard.on .todo").textContent.includes("5/20"); storyBook(1); o.shelf = panel.querySelectorAll(".sagaCard").length === 24 && panel.querySelectorAll(".sagaCard .perk").length >= 24; panel.close(); villageMap(); o.map = !!panel.querySelector(".sagaQuest"); panel.close();
     if (town) leaveVillage(true); commitSave(); o.saved = JSON.stringify(s.story); return o;
   });
   t.check("stories are complete and every place can be reached", !r.bad.length, r.bad);
-  t.check("all thirty-three stories can be played to the end", !Object.keys(r.play).length && r.all, r.play);
+  t.check("all thirty-nine stories can be played to the end", !Object.keys(r.play).length && r.all, r.play);
   t.check("building takes some days, nothing costs a fortune", mainDays(r) && Object.values(r.cost).every((n) => n <= 1800), [r.days, r.cost]);
   for (const k of ["early", "strangers", "start", "gate", "hearts", "no", "perks", "school", "deeds", "open", "halfway", "resumed", "page", "shelf", "map"]) t.check("story: " + k, r[k] === true, r[k]);
   t.check("two buildings of one scene stand together", await p.evaluate(() => { s.story.done.guest = 1; s.story.done.arch = 1; applyStory(); return ["arch", "guesthouse"].every((n) => townZones.gate.props.some((q) => q[0] === n)); }));
   t.check("the second notebook gives what it says", r.second.light === "3,4" && r.second.nurse === "60,80" && r.second.guest === "1,1.1" && r.second.seed.join() === "6,2,4" && +r.second.play.split(",")[1] - r.second.play.split(",")[0] === 1, r.second);
   t.check("the third notebook gives what it says", +r.third.loan.split(",")[0] === 2 * r.third.loan.split(",")[1] && r.third.label.split(",")[1] / r.third.label.split(",")[0] > 1.05 && r.third.mud === "3" && r.third.rain > 5 && r.third.tea === "62", r.third);
+  t.check("the later stories wait their turn and give what they say", r.farWait === "true,true" && r.far.room === "6/10>9/14" && +r.far.power.split(">")[1] - r.far.power.split(">")[0] === 5 && +r.far.rest.split(">")[1] > +r.far.rest.split(">")[0] && r.far.fish === 3, [r.farWait, r.far]);
   t.check("the weir waters twelve plots a day, once", r.weir === 12, r.weir);
   t.check("no story is left over", r.left === 0, r.left);
   await p.reload(); await p.waitForTimeout(700);

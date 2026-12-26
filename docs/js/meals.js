@@ -56,6 +56,7 @@ function restFactor(minutes, passedOut) {
   const hour = 6 + minutes / 60;
   let f = passedOut ? 0.6 : hour < 22 ? 1 : 1 - 0.15 * (hour - 22);
   if (typeof storyDone === "function" && storyDone("nurse")) f = 1 - (1 - f) / 2; // the nurse looks after the farmer too
+  if (typeof storyDone === "function" && storyDone("dusk") && s.kin?.sky === (s.t ? s.day : s.day - 1) && !passedOut) f = 1 - (1 - f) / 2; // a night with the stars (at waking the day has already changed and the clock is at 0)
   if (s.full < 20) f -= 0.2;
   return Math.max(0.4, f);
 }

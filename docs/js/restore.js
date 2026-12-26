@@ -81,7 +81,7 @@ async function restoreSave(input) {
       (data.sides && (typeof data.sides !== "object" || !Number.isSafeInteger(data.sides.next) || !data.sides.done || typeof data.sides.done !== "object" || (data.sides.on && (typeof data.sides.on !== "object" || typeof data.sides.on.id !== "string")) ||
         !Object.values(data.sides.done).every((q) => Array.isArray(q) && q.length === 3 && [0, 1, 2, 3].includes(q[0]) && Number.isSafeInteger(q[1])))) ||
       (data.post && (typeof data.post !== "object" || !Object.values(data.post).every((q) => Array.isArray(q) && q.length === 3 && Number.isSafeInteger(q[0]) && [0, 1].includes(q[1]) && [-1, 0, 1, 2].includes(q[2])))) ||
-      (data.kin && (typeof data.kin !== "object" || !Number.isSafeInteger(data.kin.tea) || data.kin.tea < 0 || data.kin.tea > teaMost ||
+      (data.kin && (typeof data.kin !== "object" || !Number.isSafeInteger(data.kin.tea) || data.kin.tea < 0 || data.kin.tea > teaMost || (data.kin.sky !== undefined && !Number.isSafeInteger(data.kin.sky)) ||
         !Array.isArray(data.kin.stars) || new Set(data.kin.stars).size !== data.kin.stars.length || !data.kin.stars.every((i) => skySigns[i]) ||
         !Array.isArray(data.kin.trees) || data.kin.trees.length > treeSpots.length || !data.kin.trees.every(Number.isSafeInteger))) ||
       (data.life && (typeof data.life !== "object" || !Number.isSafeInteger(data.life.day) || !["list", "wet", "deeds"].every((k) => data.life[k] === undefined || Array.isArray(data.life[k])) ||

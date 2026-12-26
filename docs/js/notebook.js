@@ -29,7 +29,7 @@ function ideas() {
     const left = save_.cost - s.money, wait = left > 0 ? "เหลืออีก " + baht(left) + (days > 50 ? " ราว " + Math.ceil(left / days) + " วัน" : "") : "เงินพอแล้ว" + (save_.mats.length ? " • ขาด" + save_.mats.join(" ") : " สั่งได้เลย");
     add(left <= 0 && !save_.mats.length ? 78 : 60, save_.icon, (left > 0 ? "เก็บเงินไป" : save_.mats.length ? "เตรียมวัสดุทำ" : "สั่งทำ") + save_.name, wait, "ไปที่คอม", farmOnly(goDesk));
   }
-  const at = activeStories().find(isChapter) || (nextChapter() && canStart(nextChapter().id) && nextChapter().id) || activeStories()[0] || villagerNames.find(canStart);
+  const at = activeStories().find(isChapter) || (nextChapter() && canStart(nextChapter().id) && nextChapter().id) || activeStories()[0] || villagerNames.flatMap(talesOf).find(canStart);
   if (at) add(s.story.on[at] ? 66 : 70, "📖", "เรื่อง “" + (s.story.on[at] || !isChapter(at) ? sagaOf(at).name : "บทต่อไปในสมุด") + "”", s.story.on[at] ? stepText(at) : sagaOf(at).lead + "มีเรื่องอยากคุยด้วย", "ไปต่อ", () => goStory(at));
   if (typeof openContests === "function") {
     const c = openContests().find((x) => x.day - s.day <= 6 && !(s.contests.entries[contestKey(x.c, x.day)] || []).length && bestUnits(x.c, 1).length);

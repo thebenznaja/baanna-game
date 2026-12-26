@@ -5,7 +5,7 @@
 s.story ??= { on: {}, done: {}, xp: 0 };
 s.story.pick ??= {}; // the way chosen in a chapter of sagas2.js: { chapter: 0-2 }
 const isChapter = (key) => mainStory.some((c) => c.id === key);
-const sagaOf = (key) => mainStory.find((c) => c.id === key) || (ownStories[key] && { id: key, lead: key, icon: "📗", ...ownStories[key] });
+const sagaOf = (key) => mainStory.find((c) => c.id === key) || (ownStories[key] && { id: key, lead: key, icon: "📗", ...ownStories[key] }) || (Object.hasOwn(farStories, key) && { id: key, ...farStories[key] }) || undefined;
 for (const key of Object.keys(s.story.on)) if (!sagaOf(key)?.steps[s.story.on[key].i]) delete s.story.on[key];
 const storyDone = (key) => key in s.story.done;
 const storyGap = 3, ownMax = 3;
@@ -22,11 +22,19 @@ function storyWait(key) {
     if (s.day < day) return "เริ่มได้วันที่ " + day + " ของเกม";
     return palCount() < c.pals ? "สนิทกับชาวบ้าน 2 หัวใจให้ครบ " + c.pals + " คน (ตอนนี้ " + palCount() + ")" : "";
   }
-  const { after } = ownStories[key];
-  if (npcHearts(key) < 4) return "สนิทกันถึง 4 หัวใจก่อน";
+  const far = Object.hasOwn(farStories, key) && farStories[key];
+  if (far) {
+    if (!storyDone(far.after)) return "ทำเรื่อง “" + sagaOf(far.after).name + "” ให้จบก่อน";
+    if (npcHearts(far.lead) < far.hearts) return "สนิทกันถึง " + far.hearts + " หัวใจก่อน";
+    const day = s.story.done[far.after] + storyGap;
+    if (s.day < day) return "มีเรื่องต่อวันที่ " + day + " ของเกม";
+  }
+  const { after } = far ? {} : ownStories[key];
+  if (!far && npcHearts(key) < 4) return "สนิทกันถึง 4 หัวใจก่อน";
   if (after !== undefined && !known(key).ev.includes(after)) return "ผ่านเหตุการณ์หัวใจที่ " + (after + 1) + " กับ" + key + "ก่อน";
   return activeStories().filter((k) => !isChapter(k)).length >= ownMax ? "ทำเรื่องที่ค้างไว้ให้จบก่อน (ทำพร้อมกันได้ " + ownMax + " เรื่อง)" : "";
 }
+const readyTale = (who) => talesOf(who).find(canStart); // the next personal story someone would tell
 const canStart = (key) => !s.story.on[key] && !storyDone(key) && metWho(sagaOf(key).lead) && !storyWait(key);
 const stepNow = (key) => { const on = s.story.on[key]; return on && (on.end ? { k: "meet", who: sagaOf(key).lead, lines: [], end: 1, d: {} } : { ...sagaOf(key).steps[on.i], d: on.d }); };
 
@@ -63,7 +71,7 @@ function finaleOf(key) {
     const [who, line, mood = 1] = c.end[c.end.length - 1], n = addRel(c.lead, 8);
     if (main) for (const st of c.steps) if (st.k === "join") for (const w of Object.keys(st.who)) addRel(w, 3);
     scene.who = c.lead; scene.gain = n;
-    scene.note = main ? "✨ " + c.perk : c.keep[0] + " ได้" + c.keep[1] + " • " + hapGift(c.gift);
+    scene.note = main ? "✨ " + c.perk : c.keep[0] + " ได้" + c.keep[1] + " • " + hapGift(c.gift) + (c.perk ? " • ✨ " + c.perk : "");
     applyStory();
     if (town && !hall && !townWalkable(s.x, s.y)) townPut(...townFree(...farmerUnit()));
     save(); tone(523, 0.2); tone(659, 0.3, "sine", 0.15); tone(784, 0.5, "sine", 0.3);
@@ -74,7 +82,8 @@ function finaleOf(key) {
 function storyButtons(who) {
   const out = [], c = nextChapter(), title = (key) => { const q = sagaOf(key); scene.title = q.icon + " " + q.name; };
   if (c && c.lead === who && canStart(c.id)) out.push(["📖 " + c.name, () => startStory(c.id)]);
-  if (canStart(who)) out.push(["📗 " + ownStories[who].name, () => startStory(who)]);
+  const tale = readyTale(who);
+  if (tale) out.push(["📗 " + sagaOf(tale).name, () => startStory(tale)]);
   for (const key of activeStories()) {
     const st = stepNow(key), lead = sagaOf(key).lead;
     const go = () => nextStep(key, () => backToHub(who));
@@ -247,6 +256,16 @@ function mudGift() {
   addItem(to, "fz3", 3);
   return " • 🦀 อิงฟ้าฝากปุ๋ยอินทรีย์มาให้ 3 ถุง" + (to === "store" ? " (อยู่ในคลัง)" : "");
 }
+// The fishermen's thanks for the crab bank.
+function fishGift() {
+  if (!storyDone("withdraw") || s.day === s.story.done.withdraw || (s.day - s.story.done.withdraw) % 7) return "";
+  const to = ["store", "bag"].find((b) => roomFor(b, "fish", 3));
+  if (!to) return "";
+  addItem(to, "fish", 3);
+  return " • 🐟 คนเรือฝากปลานิลมาให้ 3 ตัว" + (to === "store" ? " (อยู่ในคลัง)" : "");
+}
+const fishMorning = morningMarket;
+morningMarket = function () { return fishMorning() + fishGift(); };
 const mudMorning = morningMarket;
 morningMarket = function () { return mudMorning() + mudGift(); };
 const plainProduct = productPrice;
@@ -308,8 +327,8 @@ let storyTab = 0;
 function storyBook(tab = storyTab) {
   storyTab = tab; keys = {}; queue = []; panel.replaceChildren();
   const view = shopEl("div", "jadeView bookView sagaView"), head = shopEl("div", "shopHead"), names = shopEl("div"), tabs = shopEl("div", "bookTabs"), body = shopEl("div", "sagaBody");
-  const own = villagerNames.filter(storyDone).length, chapters = mainStory.filter((c) => storyDone(c.id)).length;
-  names.append(shopEl("strong", "", "สมุดบันทึก"), shopEl("small", "", (chapters < 5 ? "ฟื้นบ้านนา " + chapters + "/5 บท" : chapters < 10 ? "หน้าใหม่ " + (chapters - 5) + "/5 หน้า" : "หน้าที่คนอื่นเขียน " + (chapters - 10) + "/5 หน้า") + " • เรื่องของเพื่อนบ้าน " + own + "/" + villagerNames.length));
+  const own = villagerNames.flatMap(talesOf).filter(storyDone).length, chapters = mainStory.filter((c) => storyDone(c.id)).length;
+  names.append(shopEl("strong", "", "สมุดบันทึก"), shopEl("small", "", (chapters < 5 ? "ฟื้นบ้านนา " + chapters + "/5 บท" : chapters < 10 ? "หน้าใหม่ " + (chapters - 5) + "/5 หน้า" : "หน้าที่คนอื่นเขียน " + (chapters - 10) + "/5 หน้า") + " • เรื่องของเพื่อนบ้าน " + own + "/" + villagerNames.flatMap(talesOf).length));
   head.append(names, closeButton());
   [["สมุดของปู่", 0], ["เรื่องของเพื่อนบ้าน", 1], ["สมุดสะสม", 2]].forEach(([n, i]) => { const b = control(n, () => storyBook(i)); b.setAttribute("aria-pressed", String(tab === i)); tabs.append(b); });
   const card = (key, icon, title, lines, state) => {
@@ -335,6 +354,12 @@ function storyBook(tab = storyTab) {
       const c = ownStories[w], n = order(w);
       card(w, npcFace(w, 52), w + (n < 3 ? " • " + c.name : ""), n === 0 ? [[stepText(w), "todo"], [stepBar(w), "bar"]] : n === 1 ? [["มีเรื่องอยากให้ช่วย"]] : n === 2 ? [[c.keep[0] + " " + c.keep[1], "perk"], [c.keep[2], "quote"]] : [[metWho(w) ? storyWait(w) : "ยังไม่รู้จักกัน"]], ["on", "ready", "done", "wait"][n]);
     }
+    const later = Object.keys(farStories).filter((k) => storyDone(farStories[k].after));
+    if (later.length) body.append(shopEl("h3", "sagaPart", "🍃 เรื่องที่ตามมา"));
+    for (const k of later.sort((a, b) => order(a) - order(b))) {
+      const c = sagaOf(k), n = order(k);
+      card(k, npcFace(c.lead, 52), c.lead + " • " + (n < 3 ? c.name : "???"), n === 0 ? [[stepText(k), "todo"], [stepBar(k), "bar"]] : n === 1 ? [["มีเรื่องอยากคุยด้วย"]] : n === 2 ? [pickWords(c), [c.keep[0] + " " + c.keep[1] + " • " + c.keep[2], "quote"], ["✨ " + c.perk, "perk"]] : [[storyWait(k)]], ["on", "ready", "done", "wait"][n]);
+    }
   }
   view.append(head, tabs, body); panel.append(view);
   if (!panel.open) panel.showModal();
@@ -353,12 +378,12 @@ const storyMark = questMark;
 questMark = function (who) {
   if (storyMark(who)) return "!";
   const c = nextChapter();
-  if ((c?.lead === who && canStart(c.id)) || canStart(who)) return "!";
+  if ((c?.lead === who && canStart(c.id)) || readyTale(who)) return "!";
   return activeStories().some((key) => { const st = stepNow(key); return ((st.k === "meet" || st.k === "choose") && st.who === who) || (st.k === "give" && st.who === who && st.items.every(([id, n]) => haveItem(id) >= n)) || (st.k === "find" && st.d.got && sagaOf(key).lead === who) || (st.k === "join" && st.who[who] && !st.d.joined?.includes(who) && st.d.no?.[who] !== s.day); }) ? "!" : "";
 };
 const storyReminders = reminderLines;
 reminderLines = function () {
-  const out = storyReminders(), c = nextChapter(), one = villagerNames.find(canStart), main = activeStories().find(isChapter);
+  const out = storyReminders(), c = nextChapter(), one = villagerNames.find(readyTale), main = activeStories().find(isChapter);
   if (c && (canStart(c.id) || (!s.story.on[c.id] && !storyWait(c.id)))) out.push("📖 " + c.lead + (c.book ? "มีเรื่องอยากให้เขียนลงสมุด" : "มีเรื่องสมุดของปู่ อยากคุยด้วย") + " (หาที่" + villagers[c.lead].at + ")");
   if (main) out.push("📖 " + sagaOf(main).name + ": " + stepText(main).split(" “")[0]);
   if (rainWord()) out.push(rainWord());
