@@ -1,11 +1,11 @@
-const build="earth-079-01", files=[
+const build="earth-080-01", files=[
  "js/villagers.js", "js/kinfolk.js",
  "js/townzones.js", "js/townscene.js", "js/village.js",
  "js/talk.js",
  "js/villagertalks.js",
  "js/villagerscenes.js",
  "js/propatlas.js", "js/villagerooms.js", "js/trades.js", "js/animalcare.js", "js/animalstore.js", "js/nextgoals.js", "js/farmhands.js", "js/dreams.js", "js/notebook.js", "js/saveslots.js", "js/tutorial.js", "js/farmsites.js", "js/helpview.js",
- "js/happenings.js", "js/townwords.js", "js/townlife.js", "js/sagas.js", "js/sagas2.js", "js/sagas3.js", "js/kinwords.js", "js/farstories.js", "js/storyline.js", "js/caveatlas.js", "js/finds.js", "js/cavern.js", "js/stride.js", "js/smooth.js", "js/homes.js", "js/disputes.js", "js/letters.js", "js/decisions.js", "js/kinspots.js", "js/kinfests.js", "js/talkstage.js", "js/pictures.js", "js/dye.js", "js/wardrobe.js", "js/icons.js",
+ "js/happenings.js", "js/townwords.js", "js/townlife.js", "js/sagas.js", "js/sagas2.js", "js/sagas3.js", "js/kinwords.js", "js/farstories.js", "js/farstories2.js", "js/storyline.js", "js/caveatlas.js", "js/finds.js", "js/cavern.js", "js/stride.js", "js/smooth.js", "js/homes.js", "js/disputes.js", "js/letters.js", "js/decisions.js", "js/kinspots.js", "js/kinfests.js", "js/talkstage.js", "js/pictures.js", "js/dye.js", "js/wardrobe.js", "js/icons.js",
  "js/festivaldata.js",
  "js/festivals.js",
  "js/lovestories.js",

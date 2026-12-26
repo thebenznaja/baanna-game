@@ -97,7 +97,7 @@ function fixed(x, y) {
   return river(x, y) || x === 2 || house(x, y) || tree(x, y);
 }
 // News hooks (news.js loads late): effect multiplier, added points, forced weather.
-const newsMul = (k) => (typeof newsMod === "function" ? newsMod(k) : 1);
+const newsMul = (k) => (typeof newsMod === "function" ? newsMod(k) : 1) * (typeof taleMul === "function" ? taleMul(k) : 1); // the news, and what friends' stories left behind
 const newsPlus = (k) => (typeof newsAdd === "function" ? newsAdd(k) : 0);
 function rain() {
   const forced = typeof newsRain === "function" ? newsRain() : undefined;

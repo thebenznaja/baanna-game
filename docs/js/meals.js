@@ -19,7 +19,7 @@ const meals = [
   { name: "ข้าวเหนียวไข่เค็ม", inputs: [["p7", 1]], full: 40, energy: 5 },
   { name: "ข้าวหอมมะลิหุงใหม่", inputs: [["p5", 1]], full: 60, energy: 10 },
 ];
-const maxEnergy = () => ([0, 100, 120, 150][s.buildLv?.[5] || 1] || 100) + (typeof bondEnergy === "function" ? bondEnergy() : 0) + (typeof fundEnergy === "function" ? fundEnergy() : 0) + (typeof tradeLevel === "function" ? woodEnergy() : 0) + (typeof hasBig === "function" && hasBig("upstairs") ? 20 : 0) + (typeof storyDone === "function" && storyDone("bell") ? 10 : 0) + (typeof dexEnergy === "function" ? dexEnergy() : 0) + (typeof kinEnergy === "function" ? kinEnergy() : 0);
+const maxEnergy = () => ([0, 100, 120, 150][s.buildLv?.[5] || 1] || 100) + (typeof bondEnergy === "function" ? bondEnergy() : 0) + (typeof fundEnergy === "function" ? fundEnergy() : 0) + (typeof tradeLevel === "function" ? woodEnergy() : 0) + (typeof hasBig === "function" && hasBig("upstairs") ? 20 : 0) + (typeof storyDone === "function" && storyDone("bell") ? 10 : 0) + (typeof dexEnergy === "function" ? dexEnergy() : 0) + (typeof kinEnergy === "function" ? kinEnergy() : 0) + (typeof storyDone === "function" && storyDone("hat") ? 3 : 0);
 const freeRiceLeft = () => freeRicePerDay - (s.freeRice.day === s.day ? s.freeRice.used : 0);
 function canCook(m) {
   if (m.free) return freeRiceLeft() > 0;

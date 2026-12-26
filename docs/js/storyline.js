@@ -212,7 +212,7 @@ irrigate = function () {
   for (const p of Object.values(s.tiles)) { if (n <= 0) break; if (p.kind === "plant" && !p.wet && !p.wilted) { p.wet = p.auto = true; n--; } }
   s.story.water = [s.day, 12 - n];
 };
-const schoolXp = (n) => { if (!storyDone("school")) return n; const all = (s.story.xp || 0) + n * 0.2, more = Math.floor(all + 1e-9); s.story.xp = Math.round((all - more) * 100) / 100; return n + more; };
+const schoolXp = (n) => { const rate = (storyDone("school") ? 0.2 : 0) + (storyDone("page213") ? 0.1 : 0); if (!rate) return n; const all = (s.story.xp || 0) + n * rate, more = Math.floor(all + 1e-9); s.story.xp = Math.round((all - more) * 100) / 100; return n + more; };
 const storyAddXp = addXp, storyTradeXp = tradeXp;
 addXp = function (t, n = 1) { return storyAddXp(t, skillTools.includes(t) ? schoolXp(n) : n); };
 tradeXp = function (id, n) { return storyTradeXp(id, schoolXp(n)); };
@@ -269,7 +269,7 @@ morningMarket = function () { return fishMorning() + fishGift(); };
 const mudMorning = morningMarket;
 morningMarket = function () { return mudMorning() + mudGift(); };
 const plainProduct = productPrice;
-productPrice = function (i) { return Math.round(plainProduct(i) * (storyDone("label") ? 1.08 : 1)); };
+productPrice = function (i) { return Math.round(plainProduct(i) * (storyDone("label") ? 1.08 : 1) * (storyDone("onetable") ? 1.03 : 1)); };
 // The light on the pier turns all night, in the colour that was chosen; the stage has its row of bulbs.
 const storyLamps = drawZoneLamps;
 drawZoneLamps = function (z, ox, oy) {

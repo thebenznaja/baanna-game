@@ -52,7 +52,7 @@ function makeOrder(day = s.day) {
   const n = Math.max(2, Math.min(40, Math.round(goal / base)));
   const due = day + (c.grow || 0) + 4 + Math.floor(rnd() * 7);
   const who = orderWho[c.who];
-  const pay = Math.round(base * n * gradeMult[g] * (1.6 + rnd() * 0.4) * (starter ? 2 : 1) * (1 + relBonus(who)) * (typeof storyDone === "function" && storyDone("guest") ? 1.1 : 1));
+  const pay = Math.round(base * n * gradeMult[g] * (1.6 + rnd() * 0.4) * (starter ? 2 : 1) * (1 + relBonus(who)) * (typeof storyDone === "function" && storyDone("guest") ? 1.1 : 1) * (typeof storyDone === "function" && storyDone("fathersorange") ? 1.05 : 1));
   s.orders.made++;
   const o = { id: c.id, who, g, n, due, pay, from: day };
   s.orders.list.push(o);

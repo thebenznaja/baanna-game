@@ -47,7 +47,7 @@ function priceParts(i, day = s.day) {
 function priceToday(i) {
   const base = crops[i][2], p = priceParts(i);
   const raw = base * p.season * p.trend * p.mood * p.weather * p.supply * p.event;
-  return Math.round(Math.min(base * 1.9, Math.max(base * 0.5, raw)));
+  return Math.round(Math.min(base * 1.9, Math.max(base * 0.5, raw)) * (typeof storyDone === "function" && storyDone("nextscale") ? 1.03 : 1));
 }
 // Demand level 0-4 from today's price against the base price.
 function priceLevel(i) {

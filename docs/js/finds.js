@@ -100,7 +100,7 @@ function waterKind() {
 const inTime = (f, t = s.t) => { const h = 6 + t / 60, [a, b] = f.hours || [0, 24]; return h >= a && h < b; };
 const findNow = (f) => (!f.seasons || f.seasons.includes(season())) && inTime(f);
 function fishPool(water) {
-  const out = fishKinds.map((f, i) => ["w" + i, f]).filter(([, f]) => f.water.includes(water) && findNow(f)).map(([id, f]) => [id, [0, 10, 5, rain() ? 3 : 2, 0.7][f.rare], f.rare]);
+  const out = fishKinds.map((f, i) => ["w" + i, f]).filter(([, f]) => f.water.includes(water) && findNow(f)).map(([id, f]) => [id, [0, 10, 5, rain() ? 3 : 2, 0.7][f.rare] * (water === "sea" && f.rare > 1 && storyDone("bigship") ? 1.4 : 1), f.rare]);
   if (water === "canal" || water === "pond") out.push(["fish", 7, 1]);
   return out;
 }
