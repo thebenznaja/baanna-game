@@ -20,7 +20,7 @@ const players = { casual: { plots: 30 }, keen: { plots: 60 }, maker: { plots: 60
       const plan = []; for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) if (!fixed(x, y) && !yards.has(K(x, y)) && !s.tiles[K(x, y)] && !house(x, y) && Math.abs(x - 8) + Math.abs(y - 8) > 1) plan.push([x, y]);
       plan.sort((a, b) => Math.hypot(a[0] - 9, a[1] - 10) - Math.hypot(b[0] - 9, b[1] - 10));
       const act = (x, y, t) => { s.x = x; s.y = y + 1; if (!walkable(s.x, s.y)) { s.x = x + 1; s.y = y; } tool = t; walking = 0; sip = null; const e = s.energy; perform(x, y); return e - s.energy; };
-      const daily = [], bought = {}, sales = { raw: 0, made: 0, village: 0 }; let plots = 0;
+      const daily = [], bought = {}, sales = { raw: 0, made: 0, village: 0 }; let plots = 0; const late = { guests: 0, flowers: 0, visits: 0 };
       const recipeFor = (i) => how.make && processRecipes.find((r) => r.inputs[0][0] === "c" + i && s.stations[r.at]);
       for (let d = 0; d < days; d++) {
         const before = { ...sales };
@@ -43,6 +43,10 @@ const players = { casual: { plots: 30 }, keen: { plots: 60 }, maker: { plots: 60
         const v = d < 5 ? 0 : d < 60 ? 300 : 430; s.money += v; sales.village += v; // the village
         // Big goals, cheapest first, with a cushion left over.
         for (const goal of [...bigGoals].sort((a, b) => a.cost.money - b.cost.money)) if (!s.big[goal.id] && s.money > goal.cost.money * 1.15 + 1000) { s.money -= goal.cost.money; s.big[goal.id] = { ready: s.day, wear: 0, done: true }; bought[goal.id] = s.day; break; }
+        // The late goals (dreams.js): guests are fed from the farm at what the food would have fetched, flowers are tended, gifts come last.
+        if (hasBig("homestay") && stayHere()) { talkGuest(); for (const a of s.stay.g.asks) if (!a[2]) { const net = stayPay(a) - Math.round(stayWorth(a[0]) * a[1]); a[2] = 1; s.money += net; late.guests += net; } }
+        if (hasBig("flowers") && flowerFresh() < 2 && s.energy >= flowerEnergy) tendFlowers();
+        if (bigGoals.every((q) => s.big[q.id]) && fundLeft().length && !s.fund.on && s.money > fundLeft()[0].cost + 3000) { bought["fund " + fundLeft()[0].id] = s.day; giveFund(fundLeft()[0].id); }
         const mine = () => plan.slice(0, plots);
         for (const [x, y] of mine()) {
           const t = s.tiles[K(x, y)]; if (s.energy < 1) break;
@@ -65,10 +69,10 @@ const players = { casual: { plots: 30 }, keen: { plots: 60 }, maker: { plots: 60
           if (s.tiles[K(x, y)]?.kind === "soil") plots++; else plan.splice(plots, 1);
         }
         daily.push([s.day, s.money, sales.raw - before.raw, sales.made - before.made, s.energy, plots]);
-        quiet(); sleepDay(); if (d % 10 === 0) await new Promise((f) => setTimeout(f));
+        quiet(); { const n = s.stay.n, b = s.big.flowers; sleepDay(); if (s.stay.n > n) { late.guests += s.stay.log[0][2]; late.visits++; } if (b?.seen?.[0] === s.day) late.flowers += b.seen[1] * flowerTicket; } if (d % 10 === 0) await new Promise((f) => setTimeout(f));
       }
       const month = []; for (let i = 0; i < daily.length; i += 30) { const q = daily.slice(i, i + 30); month.push({ raw: Math.round(q.reduce((a, x) => a + x[2], 0) / q.length), made: Math.round(q.reduce((a, x) => a + x[3], 0) / q.length), left: q.at(-1)[1] }); }
-      return { perDay: Object.fromEntries(Object.entries(sales).map(([k, v]) => [k, Math.round(v / days)])), month, bought, start: daily.slice(0, 30).map((x) => x[1]), lowest: Math.min(...daily.slice(1).map((x) => x[1])), energyLeft: Math.round(daily.reduce((a, x) => a + x[4], 0) / days) };
+      return { perDay: Object.fromEntries(Object.entries(sales).map(([k, v]) => [k, Math.round(v / days)])), month, bought, late, stars: stayStars(), start: daily.slice(0, 30).map((x) => x[1]), lowest: Math.min(...daily.slice(1).map((x) => x[1])), energyLeft: Math.round(daily.reduce((a, x) => a + x[4], 0) / days) };
     }, [days, how]);
     if (errors.length) report[name].errors = errors.slice(0, 3); await ctx.close();
   }));

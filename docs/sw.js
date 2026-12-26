@@ -1,10 +1,10 @@
-const build="earth-077-01", files=[
+const build="earth-078-01", files=[
  "js/villagers.js", "js/kinfolk.js",
  "js/townzones.js", "js/townscene.js", "js/village.js",
  "js/talk.js",
  "js/villagertalks.js",
  "js/villagerscenes.js",
- "js/propatlas.js", "js/villagerooms.js", "js/trades.js", "js/animalcare.js", "js/animalstore.js", "js/nextgoals.js", "js/farmhands.js", "js/saveslots.js", "js/tutorial.js", "js/farmsites.js", "js/helpview.js",
+ "js/propatlas.js", "js/villagerooms.js", "js/trades.js", "js/animalcare.js", "js/animalstore.js", "js/nextgoals.js", "js/farmhands.js", "js/dreams.js", "js/notebook.js", "js/saveslots.js", "js/tutorial.js", "js/farmsites.js", "js/helpview.js",
  "js/happenings.js", "js/townwords.js", "js/townlife.js", "js/sagas.js", "js/sagas2.js", "js/sagas3.js", "js/kinwords.js", "js/storyline.js", "js/caveatlas.js", "js/finds.js", "js/cavern.js", "js/stride.js", "js/smooth.js", "js/homes.js", "js/disputes.js", "js/letters.js", "js/decisions.js", "js/kinspots.js", "js/kinfests.js", "js/talkstage.js", "js/pictures.js", "js/dye.js", "js/wardrobe.js", "js/icons.js",
  "js/festivaldata.js",
  "js/festivals.js",
@@ -23,7 +23,7 @@ const build="earth-077-01", files=[
  "assets/farm_tractor.webp",
  "assets/farm_truck.webp",
  "assets/farm_etaen.webp",
-"assets/farm_feeder.webp", "assets/farm_drone.webp", "assets/farm_harvester.webp",
+"assets/farm_feeder.webp", "assets/farm_drone.webp", "assets/farm_harvester.webp", "assets/farm_homestay.webp", "assets/farm_flowers0.webp", "assets/farm_flowers1.webp", "assets/farm_flowers2.webp", "assets/fund_props.webp",
  "assets/farm_build33.webp",
  "assets/farm_build32.webp",
  "assets/farm_build22.webp",

@@ -2,7 +2,7 @@
 // s.bigSites = { id: [x, y] } is the front corner; the footprint runs back from there. Tap or walk up to use one.
 // A finished goal without a spot (no room yet) still works from the computer.
 s.bigSites ??= {};
-const siteSize = { granary: [3, 3], kitchen: [3, 2], paddy: [5, 5], well: [2, 2], front: [3, 2], tractor: [2, 1], truck: [4, 2], etaen: [3, 2], feeder: [2, 2], drone: [2, 2], harvester: [3, 2] };
+const siteSize = { granary: [3, 3], kitchen: [3, 2], paddy: [5, 5], well: [2, 2], front: [3, 2], tractor: [2, 1], truck: [4, 2], etaen: [3, 2], feeder: [2, 2], drone: [2, 2], harvester: [3, 2], homestay: [4, 3], flowers: [5, 5] };
 const siteMoveCost = 100, siteVehicles = ["tractor", "truck", "etaen", "harvester"];
 const siteIds = Object.keys(siteSize);
 // Processing stations (processing.js) stand in the garden too; they move for free and show a label only when something is done.
@@ -162,11 +162,15 @@ function siteActions(id) {
     feeder: () => ["เมื่อคืนให้อาหาร " + (b.used?.[0] === s.day ? b.used[1] : 0) + " ตัว • อาหารที่เหลือ " + feedNames.map((n, i) => n + " " + s.food[i]).join(" "), [["ดูสัตว์", () => petsPage()]]],
     drone: () => [(b.off ? "ปิดอยู่" : "เช้านี้ใส่ปุ๋ย " + (b.used?.[0] === s.day ? b.used[1] : 0) + " ต้น") + " • ปุ๋ยที่จะใช้ " + (droneFert() ? droneFert().name : "ยังไม่มี"),
       [["เลือกปุ๋ย", () => fertMenu()], [b.off ? "เปิดโดรน" : "ปิดโดรน", () => { b.off = !b.off; save(); sitePage(id); }]]],
+    homestay: () => ["", [["ดูแขก", () => stayPage()]]],
+    flowers: () => [flowerNames[flowerSeason()] + "กำลังบาน • แปลง" + ["รกมาก", "เริ่มรก", "พอดูได้", "สวยเต็มที่"][flowerFresh()] + " • วันนี้คนมา " + (b.seen?.[0] === s.day ? b.seen[1] : 0) + " คน ได้ " + baht((b.seen?.[0] === s.day ? b.seen[1] : 0) * flowerTicket),
+      flowerFresh() < 3 ? [["ดูแลแปลง ใช้พลังงาน " + flowerEnergy, () => sitePage(id, tendFlowers())]] : []],
   }[id]();
 }
 function sitePage(id, note = "") {
   if (isStation(id)) return stationMenu(id, note);
   if (id === "paddy" && hasBig(id) && !note) { paddyPage(); sitePaddyMove(); return; }
+  if (id === "homestay" && hasBig(id)) { fieldSite = id; stayPage(note); panel.querySelector(".paperActions").prepend(siteMoveButton(id)); return; }
   const { paper, actions } = panelPage(siteName(id), "goalView"), art = shopEl("div", "siteArt");
   fieldSite = id;
   art.append(siteCanvas(id, 230)); paper.append(art);
@@ -251,7 +255,7 @@ labelDoors = function () {
     const u = ((W / 2 + (q[0] - q[1] - camX + camY) * 24) * innerWidth) / W, v = ((H / 2 + (q[0] + q[1] - camX - camY) * 12 + 5) * innerHeight) / H;
     el.hidden = u < 14 || v < 95 || u > innerWidth - 14 || v > innerHeight - 112;
     el.style.left = u + "px"; el.style.top = v + "px";
-    const wait = isStation(id) || id === "paddy" && hasBig(id) && (paddyTask() >= 0 || (s.paddy && paddyAge() >= paddyDays));
+    const wait = isStation(id) || id === "homestay" && hasBig(id) && stayHere() && s.stay.g.asks.some(stayCan) || id === "flowers" && hasBig(id) && flowerFresh() < 2 || id === "paddy" && hasBig(id) && (paddyTask() >= 0 || (s.paddy && paddyAge() >= paddyDays));
     el.classList.toggle("wait", !!wait);
   }
 };
@@ -259,18 +263,19 @@ labelDoors = function () {
 // --- Drawing. Origin = middle of the front corner tile, as for the pens. ---
 // Pictures are rendered by tools/art/farm.py: centred on the footprint, siteTall pixels above
 // its middle, (w + d) * 6 + 22 below it.
-const siteTall = { granary: 122, kitchen: 116, well: 112, front: 126, tractor: 52, truck: 68, etaen: 62, feeder: 104, drone: 74, harvester: 84, build: 104 };
+const siteTall = { granary: 122, kitchen: 116, well: 112, front: 126, tractor: 52, truck: 68, etaen: 62, feeder: 104, drone: 74, harvester: 84, homestay: 140, flowers: 84, build: 104 };
 for (const id of stationIds) siteTall[id] = siteSize[id][0] > 1 ? 76 : 40;
 const sitePics = {};
 function sitePic(name) {
   if (!sitePics[name]) { sitePics[name] = new Image(); sitePics[name].src = "assets/farm_" + name + ".webp"; }
   return sitePics[name];
 }
-for (const name of [...siteIds.filter((id) => id !== "paddy"), "rice", "field0", "field1"]) sitePic(name);
+for (const name of [...siteIds.filter((id) => id !== "paddy" && id !== "flowers"), ...flowerPics, "rice", "field0", "field1"]) sitePic(name);
 const siteMiddle = (w, d) => [(d - w) * 12, (2 - w - d) * 6];
 // live: on the map, where work in progress and an empty shelf show.
 function siteLook(id, live) {
   if (live && !hasBig(id)) return "build" + siteSize[id].map((n) => Math.min(n, 3)).join("");
+  if (id === "flowers") return flowerPics[flowerSeason()];
   return id === "front" && live && !shelfCount() ? "front0" : id;
 }
 function drawSiteArt(id, ctx, live = true) {
@@ -290,10 +295,12 @@ function drawSiteArt(id, ctx, live = true) {
   }
   const look = siteLook(id, live), img = sitePic(look);
   if (!img.naturalWidth) return;
-  // Soft shade on the grass, as under the pens.
+  // Soft shade on the grass, as under the pens (the pages show the picture alone).
+  if (live) {
   ctx.save(); ctx.translate(u, v + 3); ctx.scale(1, 0.5);
   const r = (w + d) * 17 + 8, soft = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r); soft.addColorStop(0, "#1d331a52"); soft.addColorStop(1, "#1d331a00");
   ctx.fillStyle = soft; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.restore();
+  }
   const wide = look.startsWith("build") ? [...look.slice(5)].reduce((a, n) => a + +n, 0) * 24 + 60 : (w + d) * 24 + 60, tall = siteTall[look.startsWith("build") ? "build" : id];
   ctx.drawImage(img, u - wide / 2, v - tall, wide, (wide * img.naturalHeight) / img.naturalWidth);
 }
@@ -335,7 +342,7 @@ function siteCanvas(id, width) {
   const [w, d] = siteSize[id], [u, v] = siteMiddle(w, d), wide = (w + d) * 24 + 44, up = id === "paddy" ? 84 : siteTall[id] + 4, tall = up + (w + d) * 6 + 16;
   cv.width = wide * 2; cv.height = tall * 2; cv.style.cssText = "position:static;width:" + width + "px;height:auto;aspect-ratio:" + wide + "/" + tall; cv.className = "sitePic"; cv.setAttribute("aria-hidden", "true");
   ctx.scale(2, 2); ctx.translate(wide / 2 - u, up - v);
-  const img = isStation(id) ? sheets.stations.img : sitePic(id === "paddy" ? "rice" : id), paint = () => drawSiteArt(id, ctx, false);
+  const img = isStation(id) ? sheets.stations.img : sitePic(id === "paddy" ? "rice" : siteLook(id, false)), paint = () => drawSiteArt(id, ctx, false);
   if (img.naturalWidth) paint(); else img.addEventListener("load", paint, { once: true });
   return cv;
 }
@@ -373,6 +380,8 @@ goalsApp = function (msg = "") {
     card(g.id, g.icon, g.name, g.what, "✓ มีแล้ว", "done", ...(car ? [shopEl("small", "", "สภาพ " + Math.max(0, life) + "%" + (b.repair > s.day ? " (กำลังซ่อม)" : ""))] : []), does(
       g.id === "paddy" && pageButton(s.paddy ? "ดูข้าวในนา" : "ไปดำนา", () => paddyPage()),
       g.id === "front" && pageButton("จัดชั้นวางของ " + shelfCount() + "/" + shelfSize, () => shelfPage()),
+      g.id === "homestay" && pageButton("ดูแขก", () => stayPage()),
+      g.id === "flowers" && s.bigSites.flowers && pageButton("ดูแปลงดอกไม้", () => sitePage("flowers")),
       (g.id === "drone" || g.id === "feeder") && s.bigSites[g.id] && pageButton("ดูการทำงาน", () => sitePage(g.id)),
       g.id === "granary" && pageButton("ตั้งราคาขาย", () => granaryApp()),
       g.id === "truck" && pageButton("ขับไปตลาดในเมือง", () => { if (!requireComputer()) return; const no = townTrip(); return no ? goalsApp(no) : townMarket("ถึงตลาดในเมืองแล้ว • ใช้เวลา 2 ชั่วโมง น้ำมัน " + tripFuel("truck") + " ลิตร"); }),
@@ -382,6 +391,7 @@ goalsApp = function (msg = "") {
   if (hasBig("etaen")) card("etaen", "🚛", "รถอีแต๋น", "ประกอบเองจากอาชีพช่างยนต์ • ราคาในเมือง ×" + townWays.etaen.mult, "✓ มีแล้ว", "done",
     shopEl("small", "", "สภาพ " + Math.max(0, wearLimit - s.big.etaen.wear) + "%"), does(pageButton("ขับและซ่อมที่แอปอาชีพ", () => tradesMenu("mech")), spotButton("etaen")));
   paper.append(cards);
+  fundCards(paper);
   if (siteVehicles.some((id) => s.big[id])) {
     const row = shopRow("⛽ น้ำมัน " + s.big.fuel + " ลิตร", "");
     row.lastChild.replaceWith(pageButton("เติม " + fuelPack + " ลิตร ฿" + fuelCost(), () => { if (requireComputer()) goalsApp(buyFuel()); })); paper.append(row);

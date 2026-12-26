@@ -3,10 +3,10 @@ module.exports = async (t) => {
   let p = await t.open();
   const until = (fn) => p.waitForFunction(fn, null, { timeout: 15000 }).then(() => true, () => false);
   const r = await p.evaluate(() => {
-    const o = {}; panel.close(); s.money = 800000; for (const [m, n] of [["m0", 300], ["m2", 120], ["m5", 60], ["m3", 40]]) addItem("store", m, n, "C", true);
+    const o = {}; panel.close(); s.money = 800000; for (const [m, n] of [["m0", 400], ["m2", 200], ["m5", 160], ["m3", 40]]) addItem("store", m, n, "C", true);
     buyBig("granary"); o.building = !!s.bigSites.granary && !hasBig("granary"); buyBig("truck"); o.wait = !s.bigSites.truck;
     s.day += 9; morningMarket(); finished.length = 0; o.arrive = !!s.bigSites.truck;
-    for (const id of ["kitchen", "tractor", "paddy", "well", "front", "feeder", "drone", "harvester"]) buyBig(id); s.big.etaen = { ready: 1, wear: 0 }; s.day += 9; morningMarket(); finished.length = 0;
+    for (const id of ["kitchen", "tractor", "paddy", "well", "front", "feeder", "drone", "harvester", "homestay", "flowers"]) buyBig(id); s.big.etaen = { ready: 1, wear: 0 }; s.day += 9; morningMarket(); finished.length = 0;
     o.all = siteIds.every((id) => s.bigSites[id]);
     const seen = new Set(); o.clear = siteIds.every((id) => siteCells(id, ...s.bigSites[id]).every(([a, b]) => { const k = K(a, b), ok = !seen.has(k) && !yards.has(k) && !s.tiles[k] && !river(a, b) && !house(a, b) && owned(a, b); seen.add(k); return ok; }));
     o.blocks = siteIds.every((id) => siteCells(id, ...s.bigSites[id]).every(([a, b]) => !walkable(a, b) && fixed(a, b) && !tillable(a, b) && !free(a, b) && !wildLand(a, b)));
@@ -17,7 +17,7 @@ module.exports = async (t) => {
     travel(...s.bigSites.granary); o.walks = siteGoal === "granary" && !panel.open; return o;
   });
   for (const [k, name] of [["building", "a building takes its place when ordered"], ["wait", "a vehicle has no place before it arrives"], ["arrive", "it is parked when it arrives"], ["all", "every goal finds a place"], ["clear", "places overlap nothing"], ["blocks", "their tiles are taken"], ["reach", "nothing is walled in"], ["list", "the building list has them"], ["walks", "tapping one walks there"]]) t.check(name, r[k], r);
-  t.check("every building picture and the icon sheet load", await until(() => ["build33", "build32", "build22", "front0", ...siteIds.filter((i) => i !== "paddy"), "rice"].every((n) => sitePic(n).naturalWidth) && sheets.extra.img.naturalWidth === 896 && extraOrder.length === 35));
+  t.check("every building picture and the icon sheet load", await until(() => ["build33", "build32", "build22", "front0", ...siteIds.filter((i) => i !== "paddy").map((i) => siteLook(i, false)), ...flowerPics, "rice"].every((n) => sitePic(n).naturalWidth) && sheets.extra.img.naturalWidth === 896 && extraOrder.length === 35));
   t.check("its page opens on arrival", await until(() => panel.open && !!panel.querySelector(".siteArt")));
   const u = await p.evaluate(() => {
     const o = {}, btn = (w) => [...panel.querySelectorAll("button")].find((b) => b.textContent.includes(w));
@@ -32,7 +32,7 @@ module.exports = async (t) => {
     for (const id of siteIds) { sitePage(id); if (/undefined|NaN/.test(panel.textContent)) o.bad = id; } panel.close(); o.pages = !o.bad;
     s.paddy = { id: 4, day: s.day - 12, care: [] }; draw(); s.big.kitchen.ready = s.day + 2; draw();
     // Computer page.
-    delete s.big.front; delete s.bigSites.front; indexSites(); goalsApp(); o.cards = panel.querySelectorAll(".siteCard").length === 12 && panel.textContent.includes("เสร็จวันที่"); btn("สร้าง ฿45,000").click(); o.buy = !!s.big.front && panel.textContent.includes("ย้ายจุดได้"); s.big.kitchen.ready = 1; panel.close();
+    delete s.big.front; delete s.bigSites.front; indexSites(); goalsApp(); o.cards = panel.querySelectorAll(".siteCard").length === bigGoals.length + 1 + fundGifts.length && panel.textContent.includes("เสร็จวันที่"); btn("สร้าง ฿45,000").click(); o.buy = !!s.big.front && panel.textContent.includes("ย้ายจุดได้"); s.big.kitchen.ready = 1; panel.close();
     commitSave(); return o;
   });
   for (const [k, name] of [["label", "pages opened outside do not lead to the shops"], ["back", "back returns to the building"], ["plan", "moving uses the planner"], ["same", "the same spot is refused"], ["moved", "moving costs 100 baht"], ["pen", "pens cannot be put on top"], ["cancel", "moving can be cancelled"], ["pages", "every goal has a page"], ["cards", "the goals page has a card for each"], ["buy", "ordering works from its card"]]) t.check(name, u[k], u);

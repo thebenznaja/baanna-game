@@ -17,6 +17,8 @@ function morningSummary(earned, passedOut) {
   lines.push("เมื่อวาน " + (earned >= 0 ? "เงินเพิ่ม ฿" + earned : "ใช้ไป ฿" + -earned) + " • เงินตอนนี้ ฿" + s.money + (s.loan ? " • หนี้ ฿" + loanBalance() : ""));
   lines.push((passedOut ? "😵 หลับคาที่ " : "😴 ") + "พลังงาน " + s.energy + " • อิ่ม " + Math.round(s.full) + (rain() ? " • 🌧 ฝนตก ไม่ต้องรดน้ำ" : " • ☀️ ไม่มีฝน อย่าลืมรดน้ำ"));
   lines.push(...reminderLines());
+  const idea = typeof morningIdea === "function" && !tutOn() && morningIdea();
+  if (idea) lines.push(idea);
   for (const p of sickPets()) lines.push("🤒 " + p.name + " " + sickText(p));
   if (plants.length) lines.push("🌾 พร้อมเก็บ " + ready + " แปลง" + (wilted ? " • เหี่ยว " + wilted + " แปลง" : "") + " • ปลูกอยู่ " + plants.length + " แปลง");
   for (const o of s.orders?.list || []) if (o.due - s.day <= 2)

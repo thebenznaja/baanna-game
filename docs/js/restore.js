@@ -94,7 +94,7 @@ async function restoreSave(input) {
       (data.contests && (typeof data.contests !== "object" || typeof data.contests.entries !== "object" || !Array.isArray(data.contests.results) ||
         !Object.values(data.contests.entries).every((e) => Array.isArray(e) && e.length <= 3 && e.every((u) => u && validItemId(u.id) && grades.includes(u.g))))) ||
       (data.big && (typeof data.big !== "object" || !Number.isSafeInteger(data.big.fuel ?? 0) || (data.big.fuel ?? 0) < 0 ||
-        !["granary", "kitchen", "tractor", "truck", "etaen", "paddy", "well", "upstairs", "front", "feeder", "drone", "harvester"].every((id) => !data.big[id] || (Number.isSafeInteger(data.big[id].ready) && Number.isSafeInteger(data.big[id].wear))) ||
+        !["granary", "kitchen", "tractor", "truck", "etaen", "paddy", "well", "upstairs", "front", "feeder", "drone", "harvester", "homestay", "flowers"].every((id) => !data.big[id] || (Number.isSafeInteger(data.big[id].ready) && Number.isSafeInteger(data.big[id].wear))) ||
         (data.big.sellAt && (typeof data.big.sellAt !== "object" || !Object.entries(data.big.sellAt).every(([i, p]) => crops[+i] && Number.isFinite(p) && p > 0))))) ||
       (data.news && (typeof data.news !== "object" || !Array.isArray(data.news.history) ||
         !data.news.history.every((h) => h && newsById(h.id) && Number.isSafeInteger(h.day)) ||
@@ -120,6 +120,14 @@ async function restoreSave(input) {
       (data.paddy && (!paddyRice.includes(data.paddy.id) || !Number.isSafeInteger(data.paddy.day) || !Array.isArray(data.paddy.care) || !data.paddy.care.every((i) => [0, 1, 2].includes(i)))) ||
       (data.shelf && (typeof data.shelf !== "object" || !Object.entries(data.shelf).every(([k, n]) => validItemId(k.split("|")[0]) && !!buyerOf(k.split("|")[0]) && grades.includes(k.split("|")[1]) && Number.isSafeInteger(n) && n > 0))) ||
       (data.tut && (typeof data.tut !== "object" || !data.tut.n || typeof data.tut.n !== "object" || !Array.isArray(data.tut.paid) || !data.tut.paid.every((d) => Number.isInteger(d) && d >= 0 && d < 7))) ||
+      (data.big?.flowers && !([undefined, 0, 1, 2, 3].includes(data.big.flowers.fresh) && (!data.big.flowers.seen || (Array.isArray(data.big.flowers.seen) && data.big.flowers.seen.every(Number.isSafeInteger))))) ||
+      (data.stay && (typeof data.stay !== "object" || ![data.stay.pts, data.stay.n, data.stay.last].every(Number.isSafeInteger) || data.stay.pts < 0 || data.stay.pts > 16 ||
+        !Array.isArray(data.stay.log) || !data.stay.log.every((q) => Array.isArray(q) && stayGuests[q[0]] && q.every(Number.isSafeInteger)) ||
+        (data.stay.g && !(stayGuests[data.stay.g.w] && [data.stay.g.from, data.stay.g.to].every(Number.isSafeInteger) && Array.isArray(data.stay.g.asks) && data.stay.g.asks.every((a) => Array.isArray(a) && validItemId(a[0]) && Number.isSafeInteger(a[1]) && a[1] > 0 && [0, 1].includes(a[2])))))) ||
+      (data.fund && (typeof data.fund !== "object" || !data.fund.done || typeof data.fund.done !== "object" || !Object.entries(data.fund.done).every(([id, d]) => fundGifts.some((q) => q.id === id) && Number.isSafeInteger(d)) ||
+        (data.fund.on && !(Array.isArray(data.fund.on) && fundGifts.some((q) => q.id === data.fund.on[0]) && Number.isSafeInteger(data.fund.on[1]))) || !((data.fund.x ?? 0) >= 0 && (data.fund.x ?? 0) < 4))) ||
+      (data.note && (typeof data.note !== "object" || !data.note.ok || typeof data.note.ok !== "object" || !Object.values(data.note.ok).every(Number.isSafeInteger) || !Array.isArray(data.note.got) || !data.note.got.every((id) => milestones.some((m) => m[0] === id)) ||
+        new Set(data.note.got).size !== data.note.got.length || !Array.isArray(data.note.earn) || !data.note.earn.every((n) => Number.isFinite(n) && n >= 0))) ||
       (data.bigSites && (typeof data.bigSites !== "object" || !Object.entries(data.bigSites).every(([id, q]) => siteSize[id] && Array.isArray(q) && q.length === 2 && q.every(Number.isSafeInteger)))) ||
       (data.book && (typeof data.book !== "object" || !Object.values(data.book).every((r) => Array.isArray(r) && r.length === 2 && r.every(Number.isFinite)))) ||
       (data.full !== undefined && !(Number.isFinite(data.full) && data.full >= 0 && data.full <= 100)) ||

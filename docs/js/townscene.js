@@ -92,7 +92,7 @@ function drawZoneLamps(z, x, y) {
   if (!dark) return;
   g.save(); g.globalCompositeOperation = "lighter";
   for (const [name, a, b, k] of z.props) {
-    const at = { lamp: [7, -48, 74], campfire: [0, -16, 120], observatory: [-12, -34, 80], teahouse: [-6, -40, 90], bakery: [-34, -40, 90], temple: [-30, -40, 90] }[name];
+    const at = { lamp: [7, -48, 74], solarlamp: [13, -46, 84], campfire: [0, -16, 120], observatory: [-12, -34, 80], teahouse: [-6, -40, 90], bakery: [-34, -40, 90], temple: [-30, -40, 90] }[name];
     if (!at) continue;
     const u = x + a + at[0] * k, v = y + b + at[1] * k, r = at[2];
     if (u < -r || u > W + r || v < -r || v > H + r) continue;

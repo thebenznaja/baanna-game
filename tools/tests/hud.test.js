@@ -28,7 +28,7 @@ module.exports = async (t) => {
     }
     return { names, opened };
   });
-  t.check("every menu entry opens its screen", menu.names.length === 13 && menu.opened.every(Boolean), menu);
+  t.check("every menu entry opens its screen", menu.names.length === 14 && menu.opened.every(Boolean), menu);
 
   const pack = await p.evaluate(() => {
     const o = {}, press = (text) => [...panel.querySelectorAll("button")].find((b) => b.textContent === text).click();

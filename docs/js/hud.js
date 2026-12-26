@@ -145,7 +145,7 @@ function hudMenu(){
  view.firstChild.append(closeButton());
  const grid=hudBox("div","hudOptions","");
  for(const [icon,label,fn] of [
-   ["🏘","แผนที่หมู่บ้าน",()=>villageMap()],["💞","เพื่อนบ้าน",()=>friendsBook()],["📖","สมุดบันทึก",()=>storyBook()],
+   ["🏘","แผนที่หมู่บ้าน",()=>villageMap()],["💞","เพื่อนบ้าน",()=>friendsBook()],["📒","สมุดเป้าหมาย",()=>notebook(0)],["📖","สมุดบันทึก",()=>storyBook()],
    ["🗺","อาคาร",()=>buildingList()],["🐾","เพื่อนในฟาร์ม",()=>petsPage()],["🌿","งานในสวน",()=>gardenMenu()],
    ["📈","ทักษะเครื่องมือ",()=>skillsMenu()],["🎓","อาชีพ",()=>tradesMenu()],["📊","สถานะฟาร์ม",()=>statusMenu()],
    ["📅","ปฏิทิน",()=>calendarMenu()],["🚲",ride?"ลงจักรยาน":"จักรยาน",()=>{panel.close();bike()}],
