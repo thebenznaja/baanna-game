@@ -1,10 +1,13 @@
 // Year bot: sensible players through a whole year. They keep some cash, mix their crops, and buy the big goals as money allows.
 // Usage (game served): BAANNA_URL=http://127.0.0.1:8010/ node tools/bot/year.js [days=360] [out.json]
+// TALES=none (default) | paced (friends' stories end one by one from day 60, a new one every 7 days) | now (all from the first day). The game draws its luck from the date, so a run always gives the same numbers.
+// "paced" and "now" cover the stories of farstories*.js only; add +all for the notebook chapters too.
 // casual: 30 plots, raw crops; keen: 60 plots, raw; maker: 60 plots, processes and packs OTOP.
 // Village income is added as measured by village.js ("some": about 300 a day at first, 430 later). Materials are taken as gathered.
 const { chromium } = require("playwright");
 const fs = require("fs");
 const days = +(process.argv[2] || 360), out = process.argv[3];
+const tales = process.env.TALES || "none";
 const players = { casual: { plots: 30 }, keen: { plots: 60 }, maker: { plots: 60, make: true } };
 (async () => {
   const b = await chromium.launch(), report = {};
@@ -13,7 +16,7 @@ const players = { casual: { plots: 30 }, keen: { plots: 60 }, maker: { plots: 60
     await ctx.addInitScript(() => { sessionStorage.baanNaInGame = 1; });
     const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message)); p.on("dialog", (d) => d.accept());
     await p.goto(process.env.BAANNA_URL || "http://127.0.0.1:8000/"); await p.waitForTimeout(1500);
-    report[name] = await p.evaluate(async ([days, how]) => {
+    report[name] = await p.evaluate(async ([days, how, tales]) => {
       draw = () => {}; morningSummary = () => {}; s.tut = null; prefs.auto = false; s.bagLevel = 2; s.inv.bagSize = 200;
       let seedN = 11; Math.random = () => ((seedN = (seedN * 16807) % 2147483647) - 1) / 2147483646;
       const quiet = () => { if (panel.open) panel.close(); if (room >= 0) leave(); };
@@ -23,7 +26,8 @@ const players = { casual: { plots: 30 }, keen: { plots: 60 }, maker: { plots: 60
       const daily = [], bought = {}, sales = { raw: 0, made: 0, village: 0 }; let plots = 0; const late = { guests: 0, flowers: 0, visits: 0 };
       const recipeFor = (i) => how.make && processRecipes.find((r) => r.inputs[0][0] === "c" + i && s.stations[r.at]);
       for (let d = 0; d < days; d++) {
-        const before = { ...sales };
+        const before = { ...sales }, told = tales.includes("all") ? [...mainStory.map((c) => c.id), ...Object.keys(farStories)] : Object.keys(farStories);
+        if (!tales.startsWith("none")) told.forEach((k, i) => { if (!storyDone(k) && (tales.startsWith("now") || d >= 60 + i * (tales.includes("all") ? 5 : 7))) s.story.done[k] = s.day; });
         for (let k = 0; k < 2; k++) if (canCook(meals[0]) && s.full < 100) eat(meals[0]);
         quiet();
         if (how.make) {
@@ -40,7 +44,7 @@ const players = { casual: { plots: 30 }, keen: { plots: 60 }, maker: { plots: 60
           processedGoods.forEach((_, i) => { for (const [id, keep] of [["o" + i, 0], ["p" + i, 40]]) for (const g of grades) { const n = Math.max(0, countItem("bag", id, g) - (g === "C" ? 0 : keep)); if (n) { const v = goodsPrice(id, g) * n; removeItem("bag", id, n, g); s.money += v; sales.made += v; } } });
         }
         crops.forEach((_, i) => { const r = recipeFor(i), need = r ? r.inputs[0][1] * stationSlots[s.stations[r.at].lv] : 0; if (countItem("bag", "c" + i) > need) { const m = s.money; if (r) { const extra = countItem("bag", "c" + i) - need; for (const g of grades) { let n = Math.min(extra, countItem("bag", "c" + i, g)); if (n) { sellCropFrom("bag", i, g, n); break; } } } else sellCrop(i); sales.raw += s.money - m; } });
-        const v = d < 5 ? 0 : d < 60 ? 300 : 430; s.money += v; sales.village += v; // the village
+        const v = Math.round((d < 5 ? 0 : d < 60 ? 300 : 430) * (storyDone("fathersorange") ? 1.02 : 1)); /* orders are under half of it */ s.money += v; sales.village += v; // the village
         // Big goals, cheapest first, with a cushion left over.
         for (const goal of [...bigGoals].sort((a, b) => a.cost.money - b.cost.money)) if (!s.big[goal.id] && s.money > goal.cost.money * 1.15 + 1000) { s.money -= goal.cost.money; s.big[goal.id] = { ready: s.day, wear: 0, done: true }; bought[goal.id] = s.day; break; }
         // The late goals (dreams.js): guests are fed from the farm at what the food would have fetched, flowers are tended, gifts come last.
@@ -59,7 +63,7 @@ const players = { casual: { plots: 30 }, keen: { plots: 60 }, maker: { plots: 60
           const worth = (i) => { const [, cost, , first, , again] = crops[i], r = recipeFor(i), price = Math.max(marketPrice(i), r ? productPrice(r.out) * otopPremium * r.n / r.inputs.reduce((a, q) => a + q[1], 0) : 0); return again ? (price * Math.floor((30 - first) / again + 1) - cost) / 30 : (price - cost) / first; };
           const best = crops.map((_, i) => i).filter((i) => inSeason(i) && crops[i][1] <= s.money * (d < 20 ? 0.12 : 0.05) && (grown[i] || 0) < Math.max(5, how.plots / 6) && (d > 12 || crops[i][3] <= 7)).sort((a, b) => worth(b) - worth(a))[0];
           if (best === undefined) break;
-          if (!bag.seeds[best]) { s.money -= crops[best][1]; bag.seeds[best]++; }
+          if (!bag.seeds[best]) { s.money -= seedCost(best); bag.seeds[best]++; }
           grown[best] = (grown[best] || 0) + 1; seed = best; act(x, y, 1); if (!rain()) act(x, y, 2);
         }
         const goal = Math.min(how.plots, plots + 5, plan.length);
@@ -73,7 +77,7 @@ const players = { casual: { plots: 30 }, keen: { plots: 60 }, maker: { plots: 60
       }
       const month = []; for (let i = 0; i < daily.length; i += 30) { const q = daily.slice(i, i + 30); month.push({ raw: Math.round(q.reduce((a, x) => a + x[2], 0) / q.length), made: Math.round(q.reduce((a, x) => a + x[3], 0) / q.length), left: q.at(-1)[1] }); }
       return { perDay: Object.fromEntries(Object.entries(sales).map(([k, v]) => [k, Math.round(v / days)])), month, bought, late, stars: stayStars(), start: daily.slice(0, 30).map((x) => x[1]), lowest: Math.min(...daily.slice(1).map((x) => x[1])), energyLeft: Math.round(daily.reduce((a, x) => a + x[4], 0) / days) };
-    }, [days, how]);
+    }, [days, how, tales]);
     if (errors.length) report[name].errors = errors.slice(0, 3); await ctx.close();
   }));
   for (const k of Object.keys(players)) console.log(k, JSON.stringify(report[k]));
